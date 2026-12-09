@@ -1,19 +1,16 @@
-const Auth = {
-    isLoggedIn: false,
+document.addEventListener("DOMContentLoaded", function () {
 
-    login(password) {
-        if (!password) {
-            return false;
-        }
+    const loginForm = document.getElementById("login-form");
+    const loginMessage = document.getElementById("login-message");
 
-        // A autenticação real será ligada ao servidor backend.
-        alert("A autenticação ainda não foi configurada.");
-        return false;
-    },
+    if (!loginForm) return;
 
-    logout() {
-        this.isLoggedIn = false;
-        window.location.href = "../index.html";
-    }
-};
+    loginForm.addEventListener("submit", function (event) {
+        event.preventDefault();
 
+        loginMessage.textContent =
+            "A autenticação ainda precisa de ser ligada ao servidor.";
+
+    });
+
+});
