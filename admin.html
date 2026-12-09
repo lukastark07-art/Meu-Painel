@@ -57,6 +57,24 @@
         }
 
         .logout { background: #dc3545; }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            border: 1px solid #40516b;
+            border-radius: 8px;
+            background: #080d19;
+            color: white;
+            font-size: 16px;
+        }
+
+        #vpn-form { display: none; }
+
+        .message {
+            color: #aab5c7;
+            overflow-wrap: anywhere;
+        }
     </style>
 </head>
 
@@ -83,6 +101,38 @@
             <button id="users-btn">Gerir utilizadores</button>
             <button id="create-btn">Criar conta VPN</button>
             <button id="settings-btn">Configurações</button>
+        </div>
+
+        <div class="card" id="vpn-form">
+            <h3>Criar conta VPN</h3>
+
+            <label for="vpn-username">Nome de utilizador</label>
+            <input
+                id="vpn-username"
+                type="text"
+                placeholder="Ex.: Luka123"
+            >
+
+            <label for="vpn-plan">Plano</label>
+            <select id="vpn-plan">
+                <option value="basic">Basic</option>
+            </select>
+
+            <label for="vpn-days">Validade (dias)</label>
+            <input
+                id="vpn-days"
+                type="number"
+                min="1"
+                max="3650"
+                value="30"
+            >
+
+            <p>Limite de dispositivos: 1</p>
+
+            <button id="save-vpn">Continuar</button>
+            <button id="cancel-vpn" class="logout">Cancelar</button>
+
+            <p id="vpn-message" class="message"></p>
         </div>
 
         <button id="logout" class="logout">Terminar sessão</button>
@@ -173,12 +223,31 @@ document.getElementById("logout").addEventListener("click", async () => {
     window.location.replace("index.html");
 });
 
-document.getElementById("users-btn").addEventListener("click", () => {
-    alert("Gestão de utilizadores será adicionada na próxima etapa.");
+document.getElementById("create-btn").addEventListener("click", () => {
+    document.getElementById("vpn-form").style.display = "block";
+    document.getElementById("vpn-message").textContent = "";
 });
 
-document.getElementById("create-btn").addEventListener("click", () => {
-    alert("Criação de contas VPN será adicionada na próxima etapa.");
+document.getElementById("cancel-vpn").addEventListener("click", () => {
+    document.getElementById("vpn-form").style.display = "none";
+});
+
+document.getElementById("save-vpn").addEventListener("click", () => {
+    const username = document.getElementById("vpn-username").value.trim();
+    const days = Number(document.getElementById("vpn-days").value);
+    const message = document.getElementById("vpn-message");
+
+    if (!username || !Number.isInteger(days) || days < 1 || days > 3650) {
+        message.textContent = "Preenche os campos corretamente.";
+        return;
+    }
+
+    message.textContent =
+        "Dados válidos! A gravação no Firebase será configurada na próxima etapa.";
+});
+
+document.getElementById("users-btn").addEventListener("click", () => {
+    alert("Gestão de utilizadores será adicionada na próxima etapa.");
 });
 
 document.getElementById("settings-btn").addEventListener("click", () => {
