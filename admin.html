@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOB Net VPN — Admin</title>
+</head>
+<body>
+
+    <h1>MOB Net VPN</h1>
+    <h2>Painel de Administração</h2>
+
+    <p id="admin-status">A verificar autenticação...</p>
+
+    <button id="logout">Terminar sessão</button>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDrRF9lpXefC-MT2Fr-bb9Q5R2y3QQXhZc",
+            authDomain: "mob-net-vpn-panel.firebaseapp.com",
+            projectId: "mob-net-vpn-panel",
+            storageBucket: "mob-net-vpn-panel.firebasestorage.app",
+            messagingSenderId: "380329929566",
+            appId: "1:380329929566:web:5d298c866b8455a8543dcf"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById("admin-status").textContent =
+                    "Bem-vindo, " + user.email;
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        document.getElementById("logout").addEventListener("click", async () => {
+            await signOut(auth);
+            window.location.href = "index.html";
+        });
+    </script>
+
+</body>
+  </html>
+  
