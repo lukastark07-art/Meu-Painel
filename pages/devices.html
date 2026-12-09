@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispositivos - MOB Net VPN</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <header class="top-header">
+        <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+        <h2>MOB <span>Net</span> VPN</h2>
+        <button onclick="logout()">Sair</button>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+        <h2>MOB <span>Net</span></h2>
+
+        <p class="menu-title">INÍCIO</p>
+        <button onclick="openPage('dashboard.html')">⌂ Início</button>
+        <button onclick="openPage('dashboard.html')">▦ Painel</button>
+
+        <p class="menu-title">GESTÃO</p>
+        <button onclick="openPage('servers.html')">▣ Servidores</button>
+        <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+        <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+        <button class="active" onclick="openPage('devices.html')">▣ Dispositivos</button>
+        <button onclick="openPage('api.html')">‹/› API</button>
+
+        <p class="menu-title">RECURSOS</p>
+        <button onclick="openPage('updates.html')">▤ Atualizações</button>
+        <button onclick="openPage('assistant.html')">✦ MOB AI</button>
+
+        <p class="menu-title">CONTA</p>
+        <button onclick="openPage('profile.html')">♙ Perfil</button>
+        <button onclick="logout()">⇥ Sair</button>
+    </aside>
+
+    <main class="page">
+
+        <h2>Gestão de dispositivos</h2>
+        <p>Acompanha os dispositivos que utilizam o MOB Net VPN.</p>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total de dispositivos</h3>
+                <strong id="total-devices">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Ligados</h3>
+                <strong class="status online">0</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Desligados</h3>
+                <strong class="status offline">0</strong>
+            </div>
+
+        </div>
+
+        <h3>Lista de dispositivos</h3>
+
+        <div id="device-list" class="server-card">
+            <p>Ainda não existem dispositivos registados.</p>
+        </div>
+
+        <h3>Informações</h3>
+
+        <div class="server-card">
+            <p>Os dispositivos aparecerão aqui quando a aplicação MOB Net VPN estiver ligada ao backend e enviar os seus estados de ligação.</p>
+        </div>
+
+    </main>
+
+    <script src="../js/navigation.js"></script>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById("sidebar").classList.toggle("open");
+        }
+    </script>
+
+</body>
+          </html>
+          
