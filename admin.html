@@ -3,53 +3,274 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOB Net VPN — Admin</title>
+    <title>MOB Net VPN — Administração</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #080d19;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 50px auto;
+            padding: 25px;
+            background: #121e30;
+            border: 1px solid #29364c;
+            border-radius: 18px;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        h1 span {
+            color: #e52d35;
+        }
+
+        #admin-status {
+            text-align: center;
+            color: #aab5c7;
+            margin: 25px 0;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .card {
+            padding: 18px;
+            margin: 15px 0;
+            background: #1c2c43;
+            border-radius: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout {
+            background: #dc3545;
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>MOB Net VPN</h1>
+<div class="container">
+
+    <h1><span>MOB</span> Net VPN</h1>
     <h2>Painel de Administração</h2>
 
-    <p id="admin-status">A verificar autenticação...</p>
+    <p id="admin-status">
+        A verificar autenticação...
+    </p>
 
-    <button id="logout">Terminar sessão</button>
+    <div id="admin-panel" class="panel">
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+        <div class="card">
+            <h3>Bem-vindo ao MOB Net VPN!</h3>
+            <p>Administrador:</p>
+            <p id="admin-email"></p>
+            <p>Estado: Ativo</p>
+        </div>
 
-        import {
-            getAuth,
-            onAuthStateChanged,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+        <div class="card">
+            <h3>Gestão VPN</h3>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDrRF9lpXefC-MT2Fr-bb9Q5R2y3QQXhZc",
-            authDomain: "mob-net-vpn-panel.firebaseapp.com",
-            projectId: "mob-net-vpn-panel",
-            storageBucket: "mob-net-vpn-panel.firebasestorage.app",
-            messagingSenderId: "380329929566",
-            appId: "1:380329929566:web:5d298c866b8455a8543dcf"
-        };
+            <button id="users-btn">
+                Gerir utilizadores
+            </button>
 
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
+            <button id="create-btn">
+                Criar conta VPN
+            </button>
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                document.getElementById("admin-status").textContent =
-                    "Bem-vindo, " + user.email;
-            } else {
-                window.location.href = "index.html";
-            }
-        });
+            <button id="settings-btn">
+                Configurações
+            </button>
+        </div>
 
-        document.getElementById("logout").addEventListener("click", async () => {
+        <button id="logout" class="logout">
+            Terminar sessão
+        </button>
+
+    </div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+import {
+    getFirestore,
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDrRF9lpXefC-MT2Fr-bb9Q5R2y3QQXhZc",
+    authDomain: "mob-net-vpn-panel.firebaseapp.com",
+    projectId: "mob-net-vpn-panel",
+    storageBucket: "mob-net-vpn-panel.firebasestorage.app",
+    messagingSenderId: "380329929566",
+    appId: "1:380329929566:web:5d298c866b8455a8543dcf"
+};
+
+
+const app = initializeApp(firebaseConfig);
+
+const auth = getAuth(app);
+
+const db = getFirestore(app);
+
+
+const status = document.getElementById("admin-status");
+
+const panel = document.getElementById("admin-panel");
+
+
+onAuthStateChanged(auth, async (user) => {
+
+    if (!user) {
+
+        window.location.replace("index.html");
+
+        return;
+    }
+
+    status.textContent = "A verificar permissões...";
+
+    try {
+
+        // Procurar o administrador pelo UID
+
+        const adminRef = doc(
+            db,
+            "admins",
+            user.uid
+        );
+
+        const adminDoc = await getDoc(adminRef);
+
+
+        // Verificar se o documento existe
+
+        if (!adminDoc.exists()) {
+
             await signOut(auth);
-            window.location.href = "index.html";
-        });
-    </script>
+
+            window.location.replace("index.html");
+
+            return;
+        }
+
+
+        const adminData = adminDoc.data();
+
+
+        // Verificar a função do administrador
+
+        if (
+            adminData.role !== "admins" &&
+            adminData.role !== "admin"
+        ) {
+
+            await signOut(auth);
+
+            window.location.replace("index.html");
+
+            return;
+        }
+
+
+        // Administrador autorizado
+
+        document.getElementById("admin-email").textContent =
+            user.email || "Administrador";
+
+        status.textContent = "Acesso autorizado!";
+
+        panel.style.display = "block";
+
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "Erro ao verificar administrador. Verifique as regras do Firestore.";
+
+    }
+
+});
+
+
+// Terminar sessão
+
+document.getElementById("logout").addEventListener(
+    "click",
+    async () => {
+
+        await signOut(auth);
+
+        window.location.replace("index.html");
+
+    }
+);
+
+
+// Botões do painel
+
+document.getElementById("users-btn").addEventListener(
+    "click",
+    () => {
+        alert("Gestão de utilizadores será adicionada na próxima etapa.");
+    }
+);
+
+document.getElementById("create-btn").addEventListener(
+    "click",
+    () => {
+        alert("Criação de contas VPN será adicionada na próxima etapa.");
+    }
+);
+
+document.getElementById("settings-btn").addEventListener(
+    "click",
+    () => {
+        alert("Configurações serão adicionadas na próxima etapa.");
+    }
+);
+
+</script>
 
 </body>
-  </html>
-  
+</html>
