@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atualizações - MOB Net VPN</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+    <header class="top-header">
+        <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+        <h2>MOB <span>Net</span> VPN</h2>
+        <button onclick="logout()">Sair</button>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+        <h2>MOB <span>Net</span></h2>
+
+        <p class="menu-title">INÍCIO</p>
+        <button onclick="openPage('dashboard.html')">⌂ Início</button>
+        <button onclick="openPage('dashboard.html')">▦ Painel</button>
+
+        <p class="menu-title">GESTÃO</p>
+        <button onclick="openPage('servers.html')">▣ Servidores</button>
+        <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+        <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+        <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+        <button onclick="openPage('api.html')">‹/› API</button>
+
+        <p class="menu-title">RECURSOS</p>
+        <button class="active" onclick="openPage('updates.html')">▤ Atualizações</button>
+        <button onclick="openPage('assistant.html')">✦ MOB AI</button>
+
+        <p class="menu-title">CONTA</p>
+        <button onclick="openPage('profile.html')">♙ Perfil</button>
+        <button onclick="logout()">⇥ Sair</button>
+    </aside>
+
+    <main class="page">
+
+        <h2>Atualizações e mensagens</h2>
+        <p>Gere as versões, configurações e comunicados do MOB Net VPN.</p>
+
+        <h3>Versão da aplicação</h3>
+
+        <div class="server-card">
+            <p>Versão atual: <strong>1.0.0</strong></p>
+            <p>Estado: <span class="status checking">Aguardando publicação</span></p>
+        </div>
+
+        <h3>Publicar atualização</h3>
+
+        <form id="update-form">
+            <label for="version">Nova versão</label>
+            <input type="text" id="version"
+                   placeholder="Ex.: 1.1.0" required>
+
+            <label for="update-title">Título da atualização</label>
+            <input type="text" id="update-title"
+                   placeholder="Título" required>
+
+            <label for="update-description">Descrição</label>
+            <textarea id="update-description"
+                      placeholder="Descreve as alterações..." required></textarea>
+
+            <button type="submit">Preparar atualização</button>
+        </form>
+
+        <h3>Publicar mensagem</h3>
+
+        <form id="message-form">
+            <label for="message-title">Título da mensagem</label>
+            <input type="text" id="message-title"
+                   placeholder="Ex.: Aviso de manutenção" required>
+
+            <label for="message-content">Mensagem</label>
+            <textarea id="message-content"
+                      placeholder="Escreve a mensagem para os utilizadores..."
+                      required></textarea>
+
+            <button type="submit">Preparar mensagem</button>
+        </form>
+
+        <h3>Histórico</h3>
+
+        <div id="update-history" class="server-card">
+            <p>Ainda não existem atualizações publicadas.</p>
+        </div>
+
+        <p>
+            As publicações reais serão enviadas aos utilizadores
+            depois da integração com o backend e da confirmação
+            do administrador.
+        </p>
+
+    </main>
+
+    <script src="../js/navigation.js"></script>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById("sidebar").classList.toggle("open");
+        }
+
+        document.getElementById("update-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            alert("A atualização está preparada. A publicação será ligada ao backend.");
+        });
+
+        document.getElementById("message-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            alert("A mensagem está preparada. A publicação será ligada ao backend.");
+        });
+    </script>
+
+</body>
+</html>
