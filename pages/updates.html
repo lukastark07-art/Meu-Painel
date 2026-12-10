@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Atualizações - MOB Net VPN</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
 </head>
 <body>
 
@@ -27,72 +28,133 @@
         <button onclick="openPage('protocols.html')">▤ Protocolos</button>
         <button onclick="openPage('devices.html')">▣ Dispositivos</button>
         <button onclick="openPage('api.html')">‹/› API</button>
+        <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
 
         <p class="menu-title">RECURSOS</p>
         <button class="active" onclick="openPage('updates.html')">▤ Atualizações</button>
-        <button onclick="openPage('assistant.html')">✦ MOB AI</button>
+        <button onclick="openPage('messages.html')">✉ Mensagens</button>
+        <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+        <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
         <p class="menu-title">CONTA</p>
         <button onclick="openPage('profile.html')">♙ Perfil</button>
         <button onclick="logout()">⇥ Sair</button>
     </aside>
 
-    <main class="page">
+    <main class="page-content">
 
-        <h2>Atualizações e mensagens</h2>
-        <p>Gere as versões, configurações e comunicados do MOB Net VPN.</p>
-
-        <h3>Versão da aplicação</h3>
-
-        <div class="server-card">
-            <p>Versão atual: <strong>1.0.0</strong></p>
-            <p>Estado: <span class="status checking">Aguardando publicação</span></p>
-        </div>
-
-        <h3>Publicar atualização</h3>
-
-        <form id="update-form">
-            <label for="version">Nova versão</label>
-            <input type="text" id="version"
-                   placeholder="Ex.: 1.1.0" required>
-
-            <label for="update-title">Título da atualização</label>
-            <input type="text" id="update-title"
-                   placeholder="Título" required>
-
-            <label for="update-description">Descrição</label>
-            <textarea id="update-description"
-                      placeholder="Descreve as alterações..." required></textarea>
-
-            <button type="submit">Preparar atualização</button>
-        </form>
-
-        <h3>Publicar mensagem</h3>
-
-        <form id="message-form">
-            <label for="message-title">Título da mensagem</label>
-            <input type="text" id="message-title"
-                   placeholder="Ex.: Aviso de manutenção" required>
-
-            <label for="message-content">Mensagem</label>
-            <textarea id="message-content"
-                      placeholder="Escreve a mensagem para os utilizadores..."
-                      required></textarea>
-
-            <button type="submit">Preparar mensagem</button>
-        </form>
-
-        <h3>Histórico</h3>
-
-        <div id="update-history" class="server-card">
-            <p>Ainda não existem atualizações publicadas.</p>
-        </div>
-
+        <h2>Atualizações e comunicados</h2>
         <p>
-            As publicações reais serão enviadas aos utilizadores
-            depois da integração com o backend e da confirmação
-            do administrador.
+            Gere versões, configurações e informações que
+            serão apresentadas aos utilizadores do MOB Net VPN.
         </p>
+
+        <section class="server-card">
+            <h3>Versão atual da aplicação</h3>
+            <p>Versão instalada: <strong>1.0.0</strong></p>
+            <p>Estado:
+                <span class="status checking">Aguardando publicação</span>
+            </p>
+        </section>
+
+        <section class="card">
+            <h3>Preparar atualização</h3>
+
+            <form id="update-form">
+
+                <label for="version">Nova versão</label>
+                <input
+                    type="text"
+                    id="version"
+                    placeholder="Ex.: 1.1.0"
+                    required
+                >
+
+                <label for="update-title">Título da atualização</label>
+                <input
+                    type="text"
+                    id="update-title"
+                    placeholder="Ex.: Nova versão MOB Net VPN"
+                    required
+                >
+
+                <label for="update-description">Descrição das alterações</label>
+                <textarea
+                    id="update-description"
+                    placeholder="Descreve as novidades e correções..."
+                    required
+                ></textarea>
+
+                <label for="update-link">Link da atualização (APK)</label>
+                <input
+                    type="url"
+                    id="update-link"
+                    placeholder="https://exemplo.com/aplicacao.apk"
+                >
+
+                <button type="submit">Preparar atualização</button>
+
+                <p id="update-message"></p>
+            </form>
+        </section>
+
+        <section class="card">
+            <h3>Preparar comunicado</h3>
+
+            <form id="message-form">
+
+                <label for="message-title">Título da mensagem</label>
+                <input
+                    type="text"
+                    id="message-title"
+                    placeholder="Ex.: Aviso de manutenção"
+                    required
+                >
+
+                <label for="message-type">Tipo de comunicado</label>
+                <select id="message-type">
+                    <option value="information">Informação</option>
+                    <option value="maintenance">Manutenção</option>
+                    <option value="warning">Aviso importante</option>
+                    <option value="announcement">Anúncio</option>
+                </select>
+
+                <label for="message-content">Conteúdo</label>
+                <textarea
+                    id="message-content"
+                    placeholder="Escreve a mensagem para os utilizadores..."
+                    required
+                ></textarea>
+
+                <button type="submit">Preparar comunicado</button>
+
+                <p id="message-feedback"></p>
+            </form>
+        </section>
+
+        <section class="card">
+            <h3>Histórico de atualizações</h3>
+
+            <div id="update-history">
+                <p>Ainda não existem atualizações publicadas.</p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>Histórico de comunicados</h3>
+
+            <div id="message-history">
+                <p>Ainda não existem comunicados publicados.</p>
+            </div>
+        </section>
+
+        <div class="warning">
+            <p>
+                As atualizações e mensagens ainda não são enviadas
+                aos utilizadores. A publicação será implementada
+                através do backend, com confirmação do administrador.
+            </p>
+        </div>
 
     </main>
 
@@ -105,14 +167,19 @@
 
         document.getElementById("update-form").addEventListener("submit", function(event) {
             event.preventDefault();
-            alert("A atualização está preparada. A publicação será ligada ao backend.");
+
+            document.getElementById("update-message").textContent =
+                "Atualização validada e preparada. Aguarda a integração do backend para publicar.";
         });
 
         document.getElementById("message-form").addEventListener("submit", function(event) {
             event.preventDefault();
-            alert("A mensagem está preparada. A publicação será ligada ao backend.");
+
+            document.getElementById("message-feedback").textContent =
+                "Comunicado preparado. A publicação será ativada com o backend.";
         });
     </script>
 
 </body>
-</html>
+    </html>
+    
