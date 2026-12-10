@@ -21,26 +21,29 @@ const auth = getAuth(app);
 const loginForm = document.getElementById("login-form");
 const loginMessage = document.getElementById("login-message");
 
-loginForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
+if (loginForm) {
+    loginForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-    loginMessage.textContent = "A verificar os dados...";
+        loginMessage.textContent = "A verificar os dados...";
 
-    try {
-        await signInWithEmailAndPassword(auth, email, password);
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
 
-        loginMessage.textContent = "Login realizado com sucesso!";
+            loginMessage.textContent = "Login realizado com sucesso!";
 
-        window.location.href = "admin.html";
+            window.location.href = "pages/dashboard.html";
 
-    } catch (error) {
-        console.error(error);
-        loginMessage.textContent = "E-mail ou palavra-passe incorretos.";
-    }
-});
+        } catch (error) {
+            console.error(error);
+            loginMessage.textContent =
+                "E-mail ou palavra-passe incorretos.";
+        }
+    });
+}
 
 onAuthStateChanged(auth, function(user) {
     if (user) {
