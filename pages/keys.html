@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOB Net VPN - Códigos KEY</title>
+    <title>Códigos KEY - MOB Net VPN</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
 </head>
 <body>
 
-<header>
+<header class="top-header">
     <button id="menu-toggle" onclick="toggleMenu()">☰</button>
     <h2>MOB <span>Net</span> VPN</h2>
     <button onclick="logout()">Sair</button>
@@ -18,48 +19,52 @@
     <h2>MOB <span>Net</span></h2>
 
     <p class="menu-title">INÍCIO</p>
-    <button onclick="openPage('dashboard.html')">⌂ Painel</button>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▦ Painel</button>
 
     <p class="menu-title">GESTÃO</p>
     <button onclick="openPage('servers.html')">▣ Servidores</button>
     <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
     <button onclick="openPage('protocols.html')">▤ Protocolos</button>
     <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
+    <button class="active" onclick="openPage('keys.html')">⌑ Códigos KEY</button>
 
     <p class="menu-title">RECURSOS</p>
-    <button class="active" onclick="openPage('keys.html')">🔑 Códigos KEY</button>
     <button onclick="openPage('updates.html')">▤ Atualizações</button>
     <button onclick="openPage('messages.html')">✉ Mensagens</button>
     <button onclick="openPage('traffic.html')">▥ Tráfego</button>
     <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
     <p class="menu-title">CONTA</p>
-    <button onclick="openPage('profile.html')">♙ Meu perfil</button>
+    <button onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
 </aside>
 
-<main class="page">
+<main class="page-content">
 
-    <h2 class="page-title">Gestão de Códigos KEY</h2>
+    <h2>Gestão de Códigos KEY</h2>
 
-    <p class="page-description">
-        Cria, organiza e acompanha os códigos de acesso dos utilizadores.
+    <p>
+        Cria, organiza e acompanha os códigos de acesso
+        dos utilizadores do MOB Net VPN.
     </p>
 
     <div class="stats-grid">
 
         <div class="stat-card">
             <h3>Total de KEYs</h3>
-            <strong class="number">0</strong>
+            <strong id="total-keys">0</strong>
         </div>
 
         <div class="stat-card">
             <h3>KEYs ativas</h3>
-            <strong class="number online">0</strong>
+            <strong id="active-keys" class="status online">0</strong>
         </div>
 
         <div class="stat-card">
             <h3>KEYs expiradas</h3>
-            <strong class="number offline">0</strong>
+            <strong id="expired-keys" class="status offline">0</strong>
         </div>
 
     </div>
@@ -70,8 +75,12 @@
 
         <div class="form-group">
             <label for="key-name">Nome do código</label>
-            <input id="key-name" type="text"
-                   placeholder="Ex.: KEY Premium">
+            <input
+                id="key-name"
+                type="text"
+                placeholder="Ex.: KEY Premium"
+                maxlength="50"
+            >
         </div>
 
         <div class="form-group">
@@ -92,26 +101,64 @@
             </select>
         </div>
 
-        <button class="btn" onclick="createKey()">
-            + Criar código KEY
+        <div class="form-group">
+            <label for="key-quantity">Quantidade de códigos</label>
+            <select id="key-quantity">
+                <option value="1">1 código</option>
+                <option value="5">5 códigos</option>
+                <option value="10">10 códigos</option>
+                <option value="20">20 códigos</option>
+            </select>
+        </div>
+
+        <button class="btn" type="button" onclick="createKey()">
+            + Criar códigos KEY
         </button>
 
-        <p id="key-message" class="page-description"></p>
+        <p id="key-message" class="page-description">
+            Aguardando integração com o backend.
+        </p>
 
     </section>
 
     <section class="card">
+
         <h3>Lista de códigos KEY</h3>
 
-        <p class="page-description">
-            Os códigos serão apresentados aqui depois de ligados
-            ao sistema seguro de gestão.
+        <p>
+            Aqui serão apresentados os códigos criados,
+            a validade, o servidor associado e o estado.
         </p>
 
         <div id="key-list">
             <p class="warning">Nenhum código KEY registado.</p>
         </div>
+
     </section>
+
+    <section class="card">
+
+        <h3>Distribuição de KEYs</h3>
+
+        <p>Área preparada para:</p>
+
+        <ul>
+            <li>Copiar códigos de acesso.</li>
+            <li>Partilhar códigos com utilizadores.</li>
+            <li>Gerar QR Codes.</li>
+            <li>Consultar a validade dos códigos.</li>
+            <li>Desativar códigos através do backend.</li>
+        </ul>
+
+    </section>
+
+    <div class="warning">
+        <p>
+            A criação, armazenamento, distribuição e validação
+            das KEYs ainda dependem do backend seguro.
+            Nenhum código real será criado nesta versão.
+        </p>
+    </div>
 
 </main>
 
@@ -123,11 +170,25 @@ function toggleMenu() {
 }
 
 function createKey() {
-    document.getElementById("key-message").textContent =
-        "A criação de KEY será ativada quando ligarmos o backend seguro.";
+    const name = document.getElementById("key-name").value.trim();
+    const server = document.getElementById("key-server").value;
+    const message = document.getElementById("key-message");
+
+    if (!name) {
+        message.textContent = "Introduz o nome do código KEY.";
+        return;
+    }
+
+    if (!server) {
+        message.textContent = "Seleciona um servidor.";
+        return;
+    }
+
+    message.textContent =
+        "Formulário validado. A criação real será ativada com o backend.";
 }
 </script>
 
 </body>
-  </html>
-              
+                </html>
+                
