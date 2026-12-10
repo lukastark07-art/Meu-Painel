@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOB Net VPN - Tráfego</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
+
+<aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span></h2>
+
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Painel</button>
+
+    <p class="menu-title">GESTÃO</p>
+    <button onclick="openPage('servers.html')">▣ Servidores</button>
+    <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('keys.html')">🔑 Códigos KEY</button>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button class="active" onclick="openPage('traffic.html')">▥ Tráfego</button>
+    <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
+
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Meu perfil</button>
+</aside>
+
+<main class="page">
+
+    <h2 class="page-title">Tráfego e estatísticas</h2>
+
+    <p class="page-description">
+        Acompanha a utilização da rede MOB Net VPN.
+    </p>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Tráfego recebido</h3>
+            <strong class="number">0 MB</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Tráfego enviado</h3>
+            <strong class="number">0 MB</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Conexões bem-sucedidas</h3>
+            <strong class="number online">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Conexões falhadas</h3>
+            <strong class="number offline">0</strong>
+        </div>
+
+    </div>
+
+    <section class="card">
+        <h3>Utilização dos servidores</h3>
+        <p class="page-description">
+            Aqui serão apresentados os servidores mais utilizados,
+            depois da integração com o backend.
+        </p>
+        <div id="server-usage">
+            <p class="warning">Aguardando dados de utilização.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Taxa de sucesso</h3>
+        <p>Conexões bem-sucedidas: <strong>0%</strong></p>
+        <p>Conexões falhadas: <strong>0%</strong></p>
+    </section>
+
+</main>
+
+<script src="../js/navigation.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+</script>
+
+</body>
+  </html>
+  
