@@ -25,10 +25,28 @@ if (loginForm) {
             window.location.href = "pages/dashboard.html";
 
         } catch (error) {
-            console.error("Erro no login:", error);
+            console.error("Firebase:", error.code, error.message);
+
+            const errors = {
+                "auth/invalid-credential":
+                    "Credenciais incorretas ou conta não encontrada.",
+                "auth/user-not-found":
+                    "Esta conta não está registada.",
+                "auth/wrong-password":
+                    "A palavra-passe está incorreta.",
+                "auth/invalid-email":
+                    "O formato do e-mail é inválido.",
+                "auth/too-many-requests":
+                    "Muitas tentativas. Tenta novamente mais tarde.",
+                "auth/network-request-failed":
+                    "Falha de ligação à internet.",
+                "auth/api-key-not-valid":
+                    "A chave Firebase está incorreta."
+            };
 
             loginMessage.textContent =
-                "E-mail ou palavra-passe incorretos.";
+                errors[error.code] ||
+                "Erro Firebase: " + error.code;
         }
     });
 }
