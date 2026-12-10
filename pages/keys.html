@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOB Net VPN - Códigos KEY</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
+
+<aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span></h2>
+
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Painel</button>
+
+    <p class="menu-title">GESTÃO</p>
+    <button onclick="openPage('servers.html')">▣ Servidores</button>
+    <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+
+    <p class="menu-title">RECURSOS</p>
+    <button class="active" onclick="openPage('keys.html')">🔑 Códigos KEY</button>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+    <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
+
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Meu perfil</button>
+</aside>
+
+<main class="page">
+
+    <h2 class="page-title">Gestão de Códigos KEY</h2>
+
+    <p class="page-description">
+        Cria, organiza e acompanha os códigos de acesso dos utilizadores.
+    </p>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total de KEYs</h3>
+            <strong class="number">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>KEYs ativas</h3>
+            <strong class="number online">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>KEYs expiradas</h3>
+            <strong class="number offline">0</strong>
+        </div>
+
+    </div>
+
+    <section class="card">
+
+        <h3>Criar novo código KEY</h3>
+
+        <div class="form-group">
+            <label for="key-name">Nome do código</label>
+            <input id="key-name" type="text"
+                   placeholder="Ex.: KEY Premium">
+        </div>
+
+        <div class="form-group">
+            <label for="key-server">Servidor associado</label>
+            <select id="key-server">
+                <option value="">Selecionar servidor</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="key-validity">Validade</label>
+            <select id="key-validity">
+                <option value="7">7 dias</option>
+                <option value="15">15 dias</option>
+                <option value="30">30 dias</option>
+                <option value="90">90 dias</option>
+                <option value="365">1 ano</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="createKey()">
+            + Criar código KEY
+        </button>
+
+        <p id="key-message" class="page-description"></p>
+
+    </section>
+
+    <section class="card">
+        <h3>Lista de códigos KEY</h3>
+
+        <p class="page-description">
+            Os códigos serão apresentados aqui depois de ligados
+            ao sistema seguro de gestão.
+        </p>
+
+        <div id="key-list">
+            <p class="warning">Nenhum código KEY registado.</p>
+        </div>
+    </section>
+
+</main>
+
+<script src="../js/navigation.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+
+function createKey() {
+    document.getElementById("key-message").textContent =
+        "A criação de KEY será ativada quando ligarmos o backend seguro.";
+}
+</script>
+
+</body>
+  </html>
+              
