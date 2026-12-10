@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>API - MOB Net VPN</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
 </head>
 <body>
 
@@ -27,9 +28,12 @@
         <button onclick="openPage('protocols.html')">▤ Protocolos</button>
         <button onclick="openPage('devices.html')">▣ Dispositivos</button>
         <button class="active" onclick="openPage('api.html')">‹/› API</button>
+        <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
 
         <p class="menu-title">RECURSOS</p>
         <button onclick="openPage('updates.html')">▤ Atualizações</button>
+        <button onclick="openPage('messages.html')">✉ Mensagens</button>
+        <button onclick="openPage('traffic.html')">▥ Tráfego</button>
         <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
         <p class="menu-title">CONTA</p>
@@ -37,59 +41,78 @@
         <button onclick="logout()">⇥ Sair</button>
     </aside>
 
-    <main class="page">
+    <main class="page-content">
 
         <h2>Gestão da API</h2>
-        <p>Integração entre o painel, a aplicação MOB Net VPN e o backend.</p>
+        <p>Centro de integração do MOB Net VPN.</p>
 
         <div class="server-card">
-            <h3>Estado da API</h3>
+            <h3>Estado geral da API</h3>
             <p>
                 <span class="status checking">
-                    Aguardando configuração
+                    Aguardando integração
                 </span>
             </p>
+            <p>O backend ainda não está ligado ao painel.</p>
         </div>
 
         <h3>Integrações</h3>
 
         <div class="server-card">
             <h3>Aplicação Android</h3>
-            <p>Ligação entre a aplicação MOB Net VPN e o backend.</p>
+            <p>Comunicação entre a aplicação MOB Net VPN e o backend.</p>
             <span class="status checking">Pendente</span>
         </div>
 
         <div class="server-card">
             <h3>Base de dados</h3>
-            <p>Armazenamento de servidores, configurações e atualizações.</p>
+            <p>Gestão de servidores, dispositivos, KEYs e configurações.</p>
             <span class="status checking">Pendente</span>
         </div>
 
         <div class="server-card">
             <h3>Tsugumi AI</h3>
-            <p>Integração da assistente inteligente com o backend.</p>
+            <p>Integração da assistente inteligente com o painel.</p>
             <span class="status checking">Pendente</span>
         </div>
 
-        <h3>Configuração da API</h3>
+        <h3>Endereço do backend</h3>
 
         <div class="server-card">
-            <label for="api-url">Endereço do backend</label>
+            <label for="api-url">URL do backend</label>
             <input
                 type="url"
                 id="api-url"
                 placeholder="https://api.exemplo.com"
             >
 
-            <button type="button" onclick="saveApi()">
+            <p>
+                Este campo é apenas uma preparação visual.
+                O endereço ainda não será guardado.
+            </p>
+
+            <button type="button" onclick="prepareApi()">
                 Preparar configuração
             </button>
+
+            <p id="api-message"></p>
         </div>
 
-        <p>
-            A configuração real será guardada e protegida no backend.
-            Não coloques chaves secretas ou palavras-passe neste painel público.
-        </p>
+        <h3>Segurança da API</h3>
+
+        <div class="server-card">
+            <p>As chaves secretas devem permanecer no backend.</p>
+            <p>As permissões de acesso devem ser verificadas no servidor.</p>
+            <p>As comunicações devem utilizar HTTPS.</p>
+        </div>
+
+        <div class="warning">
+            <p>
+                A API só será considerada funcional depois da criação
+                do backend, das regras de autorização e da ligação
+                com a aplicação Android.
+            </p>
+        </div>
 
     </main>
 
@@ -100,8 +123,29 @@
             document.getElementById("sidebar").classList.toggle("open");
         }
 
-        function saveApi() {
-            alert("A configuração será ativada após a integração com o backend.");
+        function prepareApi() {
+            const url = document.getElementById("api-url").value.trim();
+            const message = document.getElementById("api-message");
+
+            if (!url) {
+                message.textContent = "Introduz o endereço do backend.";
+                return;
+            }
+
+            try {
+                const parsedUrl = new URL(url);
+
+                if (parsedUrl.protocol !== "https:") {
+                    message.textContent =
+                        "Utiliza um endereço HTTPS para proteger a comunicação.";
+                    return;
+                }
+
+                message.textContent =
+                    "Endereço válido. A ligação será implementada na integração do backend.";
+            } catch (error) {
+                message.textContent = "Introduz um endereço válido.";
+            }
         }
     </script>
 
