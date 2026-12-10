@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dispositivos - MOB Net VPN</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
 </head>
 <body>
 
@@ -27,17 +28,20 @@
         <button onclick="openPage('protocols.html')">▤ Protocolos</button>
         <button class="active" onclick="openPage('devices.html')">▣ Dispositivos</button>
         <button onclick="openPage('api.html')">‹/› API</button>
+        <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
 
         <p class="menu-title">RECURSOS</p>
         <button onclick="openPage('updates.html')">▤ Atualizações</button>
-        <button onclick="openPage('assistant.html')">✦ MOB AI</button>
+        <button onclick="openPage('messages.html')">✉ Mensagens</button>
+        <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+        <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
         <p class="menu-title">CONTA</p>
         <button onclick="openPage('profile.html')">♙ Perfil</button>
         <button onclick="logout()">⇥ Sair</button>
     </aside>
 
-    <main class="page">
+    <main class="page-content">
 
         <h2>Gestão de dispositivos</h2>
         <p>Acompanha os dispositivos que utilizam o MOB Net VPN.</p>
@@ -51,12 +55,12 @@
 
             <div class="stat-card">
                 <h3>Ligados</h3>
-                <strong class="status online">0</strong>
+                <strong id="connected-devices" class="status online">0</strong>
             </div>
 
             <div class="stat-card">
                 <h3>Desligados</h3>
-                <strong class="status offline">0</strong>
+                <strong id="disconnected-devices" class="status offline">0</strong>
             </div>
 
         </div>
@@ -67,10 +71,22 @@
             <p>Ainda não existem dispositivos registados.</p>
         </div>
 
-        <h3>Informações</h3>
+        <h3>Informações dos dispositivos</h3>
 
         <div class="server-card">
-            <p>Os dispositivos aparecerão aqui quando a aplicação MOB Net VPN estiver ligada ao backend e enviar os seus estados de ligação.</p>
+            <p>Nome do dispositivo: Aguardando dados</p>
+            <p>Servidor utilizado: Aguardando dados</p>
+            <p>Protocolo: Aguardando dados</p>
+            <p>Estado da ligação: Aguardando dados</p>
+            <p>Última atividade: Aguardando dados</p>
+        </div>
+
+        <div class="warning">
+            <p>
+                A monitorização real será ativada quando a aplicação
+                MOB Net VPN estiver integrada com o backend e enviar
+                informações de ligação dos dispositivos.
+            </p>
         </div>
 
     </main>
@@ -84,5 +100,4 @@
     </script>
 
 </body>
-          </html>
-          
+</html>
