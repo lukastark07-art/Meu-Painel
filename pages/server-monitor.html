@@ -3,85 +3,129 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Monitorização - MOB Net VPN</title>
+
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
 </head>
+
 <body>
 
-    <header class="top-header">
-        <button id="menu-toggle" onclick="toggleMenu()">☰</button>
-        <h2>MOB <span>Net</span> VPN</h2>
-        <button onclick="logout()">Sair</button>
-    </header>
+<header class="top-header">
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
 
-    <aside id="sidebar" class="sidebar">
-        <h2>MOB <span>Net</span></h2>
+<aside id="sidebar" class="sidebar">
 
-        <p class="menu-title">INÍCIO</p>
-        <button onclick="openPage('dashboard.html')">⌂ Início</button>
-        <button onclick="openPage('dashboard.html')">▦ Painel</button>
+    <h2>MOB <span>Net</span></h2>
 
-        <p class="menu-title">GESTÃO</p>
-        <button onclick="openPage('servers.html')">▣ Servidores</button>
-        <button class="active" onclick="openPage('server-monitor.html')">◉ Monitorização</button>
-        <button onclick="openPage('protocols.html')">▤ Protocolos</button>
-        <button onclick="openPage('devices.html')">▣ Dispositivos</button>
-        <button onclick="openPage('api.html')">‹/› API</button>
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Painel</button>
 
-        <p class="menu-title">RECURSOS</p>
-        <button onclick="openPage('updates.html')">▤ Atualizações</button>
-        <button onclick="openPage('assistant.html')">✦ MOB AI</button>
+    <p class="menu-title">GESTÃO</p>
+    <button onclick="openPage('servers.html')">▣ Servidores</button>
+    <button class="active" onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos e túneis</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
 
-        <p class="menu-title">CONTA</p>
-        <button onclick="openPage('profile.html')">♙ Perfil</button>
-        <button onclick="logout()">⇥ Sair</button>
-    </aside>
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('keys.html')">🔑 Códigos KEY</button>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">▥ Tráfego e estatísticas</button>
 
-    <main class="page">
-        <h2>Monitorização dos servidores</h2>
-        <p>Acompanha a disponibilidade dos servidores MOB Net VPN.</p>
+    <p class="menu-title">INTELIGÊNCIA ARTIFICIAL</p>
+    <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
-        <div class="stats-grid">
-            <div class="stat-card">
-                <h3>Online</h3>
-                <strong class="status online">0</strong>
-            </div>
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Meu perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
 
-            <div class="stat-card">
-                <h3>Offline</h3>
-                <strong class="status offline">0</strong>
-            </div>
+</aside>
 
-            <div class="stat-card">
-                <h3>Em verificação</h3>
-                <strong class="status checking">0</strong>
-            </div>
+<main class="page">
+
+    <h2 class="page-title">Monitorização dos servidores</h2>
+
+    <p class="page-description">
+        Acompanha a disponibilidade dos servidores MOB Net VPN.
+    </p>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Servidores online</h3>
+            <strong class="number online" id="online-count">0</strong>
         </div>
+
+        <div class="stat-card">
+            <h3>Servidores offline</h3>
+            <strong class="number offline" id="offline-count">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Em verificação</h3>
+            <strong class="number warning" id="checking-count">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total de servidores</h3>
+            <strong class="number" id="total-count">0</strong>
+        </div>
+
+    </div>
+
+    <section class="card">
 
         <h3>Estado dos servidores</h3>
 
-        <div id="monitor-list" class="server-card">
-            <p>Nenhum servidor disponível para monitorização.</p>
+        <div id="monitor-list">
+            <p class="warning">
+                Nenhum servidor disponível para monitorização.
+            </p>
         </div>
+
+    </section>
+
+    <section class="card">
 
         <h3>Última verificação</h3>
-        <div class="server-card">
-            <p id="last-check">Ainda não foi realizada nenhuma verificação.</p>
-        </div>
 
-        <p>
-            A monitorização real será ligada ao backend.
-            Os estados não serão simulados.
+        <p id="last-check">
+            Ainda não foi realizada nenhuma verificação.
         </p>
-    </main>
 
-    <script src="../js/navigation.js"></script>
-    <script>
-        function toggleMenu() {
-            document.getElementById("sidebar").classList.toggle("open");
-        }
-    </script>
+    </section>
+
+    <section class="card">
+
+        <h3>Informações do sistema</h3>
+
+        <p class="page-description">
+            A monitorização será realizada através do backend seguro.
+            O sistema não apresentará estados ONLINE ou OFFLINE
+            sem uma verificação real.
+        </p>
+
+        <p class="warning" id="monitor-status">
+            Backend de monitorização ainda não ligado.
+        </p>
+
+    </section>
+
+</main>
+
+<script src="../js/navigation.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+</script>
 
 </body>
-          </html>
-          
+</html>
