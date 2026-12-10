@@ -3,9 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>MOB Net VPN - Painel</title>
+
     <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Proteção Firebase -->
+    <script type="module" src="../js/guard.js"></script>
 </head>
+
 <body>
 
     <header class="top-header">
@@ -15,6 +21,7 @@
     </header>
 
     <aside id="sidebar" class="sidebar">
+
         <h2>MOB <span>Net</span></h2>
 
         <p class="menu-title">INÍCIO</p>
@@ -39,15 +46,19 @@
         <p class="menu-title">CONTA</p>
         <button onclick="openPage('profile.html')">♙ Meu perfil</button>
         <button onclick="logout()">⇥ Sair</button>
+
     </aside>
 
     <main class="page">
+
         <h2 class="page-title">Painel de controlo</h2>
+
         <p class="page-description">
             Bem-vindo ao painel administrativo MOB Net VPN.
         </p>
 
         <div class="stats-grid">
+
             <div class="stat-card">
                 <h3>Total de servidores</h3>
                 <strong class="number">0</strong>
@@ -67,14 +78,17 @@
                 <h3>Dispositivos ligados</h3>
                 <strong class="number">0</strong>
             </div>
+
         </div>
 
         <div class="card">
             <h3>Estado do painel</h3>
+
             <p class="warning">
                 Aguardando ligação ao servidor de administração.
             </p>
         </div>
+
     </main>
 
     <script src="../js/navigation.js"></script>
