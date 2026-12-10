@@ -15,58 +15,70 @@
     </header>
 
     <aside id="sidebar" class="sidebar">
-
         <h2>MOB <span>Net</span></h2>
 
         <p class="menu-title">INÍCIO</p>
-        <button onclick="openPage('dashboard.html')">⌂ Início</button>
-        <button onclick="openPage('dashboard.html')">▦ Painel</button>
+        <button class="active" onclick="openPage('dashboard.html')">⌂ Painel</button>
 
         <p class="menu-title">GESTÃO</p>
         <button onclick="openPage('servers.html')">▣ Servidores</button>
         <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
-        <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+        <button onclick="openPage('protocols.html')">▤ Protocolos e túneis</button>
         <button onclick="openPage('devices.html')">▣ Dispositivos</button>
         <button onclick="openPage('api.html')">‹/› API</button>
 
         <p class="menu-title">RECURSOS</p>
+        <button onclick="openPage('keys.html')">🔑 Códigos KEY</button>
         <button onclick="openPage('updates.html')">▤ Atualizações</button>
-        <button onclick="openPage('assistant.html')">✦ MOB AI</button>
+        <button onclick="openPage('messages.html')">✉ Mensagens</button>
+        <button onclick="openPage('traffic.html')">▥ Tráfego e estatísticas</button>
+
+        <p class="menu-title">INTELIGÊNCIA ARTIFICIAL</p>
+        <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
         <p class="menu-title">CONTA</p>
-        <button onclick="openPage('profile.html')">♙ Perfil</button>
+        <button onclick="openPage('profile.html')">♙ Meu perfil</button>
         <button onclick="logout()">⇥ Sair</button>
-
     </aside>
 
     <main class="page">
-        <h2>Painel de controlo</h2>
-        <p>Bem-vindo ao painel administrativo MOB Net VPN.</p>
+        <h2 class="page-title">Painel de controlo</h2>
+        <p class="page-description">
+            Bem-vindo ao painel administrativo MOB Net VPN.
+        </p>
 
         <div class="stats-grid">
             <div class="stat-card">
                 <h3>Total de servidores</h3>
-                <strong>0</strong>
+                <strong class="number">0</strong>
             </div>
 
             <div class="stat-card">
                 <h3>Servidores online</h3>
-                <strong>0</strong>
+                <strong class="number online">0</strong>
             </div>
 
             <div class="stat-card">
                 <h3>Servidores offline</h3>
-                <strong>0</strong>
+                <strong class="number offline">0</strong>
             </div>
 
             <div class="stat-card">
                 <h3>Dispositivos ligados</h3>
-                <strong>0</strong>
+                <strong class="number">0</strong>
             </div>
+        </div>
+
+        <div class="card">
+            <h3>Estado do painel</h3>
+            <p class="warning">
+                Aguardando ligação ao servidor de administração.
+            </p>
         </div>
     </main>
 
     <script src="../js/navigation.js"></script>
+
     <script>
         function toggleMenu() {
             document.getElementById("sidebar").classList.toggle("open");
@@ -74,5 +86,4 @@
     </script>
 
 </body>
-                                          </html>
-                                          
+</html>
