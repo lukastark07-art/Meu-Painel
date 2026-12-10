@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Protocolos - MOB Net VPN</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
 </head>
 <body>
 
@@ -28,48 +28,57 @@
         <button class="active" onclick="openPage('protocols.html')">▤ Protocolos</button>
         <button onclick="openPage('devices.html')">▣ Dispositivos</button>
         <button onclick="openPage('api.html')">‹/› API</button>
+        <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
 
         <p class="menu-title">RECURSOS</p>
         <button onclick="openPage('updates.html')">▤ Atualizações</button>
-        <button onclick="openPage('assistant.html')">✦ MOB AI</button>
+        <button onclick="openPage('messages.html')">✉ Mensagens</button>
+        <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+        <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
         <p class="menu-title">CONTA</p>
         <button onclick="openPage('profile.html')">♙ Perfil</button>
         <button onclick="logout()">⇥ Sair</button>
     </aside>
 
-    <main class="page">
+    <main class="page-content">
 
         <h2>Gestão de protocolos</h2>
         <p>Configuração e gestão dos protocolos disponíveis no MOB Net VPN.</p>
 
         <div class="server-card">
             <h3>SSH Tunnel</h3>
+            <p>Tipo: Túnel SSH</p>
             <p>Estado: <span class="status checking">Aguardando configuração</span></p>
         </div>
 
         <div class="server-card">
             <h3>V2Ray VMess</h3>
+            <p>Tipo: Protocolo de proxy</p>
             <p>Estado: <span class="status checking">Aguardando configuração</span></p>
         </div>
 
         <div class="server-card">
             <h3>VLESS</h3>
+            <p>Tipo: Protocolo de proxy</p>
             <p>Estado: <span class="status checking">Aguardando configuração</span></p>
         </div>
 
         <div class="server-card">
             <h3>Trojan</h3>
+            <p>Tipo: Protocolo de proxy</p>
             <p>Estado: <span class="status checking">Aguardando configuração</span></p>
         </div>
 
         <div class="server-card">
             <h3>OpenVPN</h3>
+            <p>Tipo: Protocolo VPN</p>
             <p>Estado: <span class="status checking">Aguardando configuração</span></p>
         </div>
 
         <div class="server-card">
             <h3>WireGuard</h3>
+            <p>Tipo: Protocolo VPN</p>
             <p>Estado: <span class="status checking">Aguardando configuração</span></p>
         </div>
 
@@ -79,10 +88,13 @@
             <p>Estado: <span class="status checking">Aguardando configuração</span></p>
         </div>
 
-        <p>
-            Os protocolos serão ativados quando a integração
-            com o motor de ligação e o backend estiver concluída.
-        </p>
+        <div class="warning">
+            <p>
+                Os protocolos ainda não estão ligados ao motor de conexão.
+                A ativação dependerá da integração com o backend e os
+                respetivos serviços.
+            </p>
+        </div>
 
     </main>
 
