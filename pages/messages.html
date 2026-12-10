@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOB Net VPN - Mensagens</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header>
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
+
+<aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span></h2>
+
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Painel</button>
+
+    <p class="menu-title">GESTÃO</p>
+    <button onclick="openPage('servers.html')">▣ Servidores</button>
+    <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('keys.html')">🔑 Códigos KEY</button>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button class="active" onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+    <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
+
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Meu perfil</button>
+</aside>
+
+<main class="page">
+
+    <h2 class="page-title">Centro de mensagens</h2>
+
+    <p class="page-description">
+        Publica avisos e informações para os utilizadores da MOB Net VPN.
+    </p>
+
+    <section class="card">
+
+        <h3>Nova mensagem</h3>
+
+        <div class="form-group">
+            <label for="message-title">Título</label>
+            <input type="text" id="message-title"
+                   placeholder="Ex.: Manutenção dos servidores">
+        </div>
+
+        <div class="form-group">
+            <label for="message-type">Tipo de mensagem</label>
+            <select id="message-type">
+                <option value="Informação">Informação</option>
+                <option value="Aviso">Aviso</option>
+                <option value="Manutenção">Manutenção</option>
+                <option value="Atualização">Atualização</option>
+                <option value="Destaque">Destaque</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="message-content">Conteúdo</label>
+            <textarea id="message-content"
+                placeholder="Escreve a mensagem que os utilizadores vão receber..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="message-date">Data de publicação</label>
+            <input type="date" id="message-date">
+        </div>
+
+        <button class="btn" onclick="publishMessage()">
+            Publicar mensagem
+        </button>
+
+        <p id="message-status" class="page-description"></p>
+
+    </section>
+
+    <section class="card">
+        <h3>Mensagens publicadas</h3>
+
+        <div id="published-messages">
+            <p class="warning">Nenhuma mensagem registada.</p>
+        </div>
+    </section>
+
+</main>
+
+<script src="../js/navigation.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+
+function publishMessage() {
+    document.getElementById("message-status").textContent =
+        "A publicação será ativada quando ligarmos o backend seguro.";
+}
+</script>
+
+</body>
+  </html>
+  
