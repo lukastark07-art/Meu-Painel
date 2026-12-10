@@ -5,107 +5,254 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tsugumi AI - MOB Net VPN</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
 </head>
 <body>
 
-    <header class="top-header">
-        <button id="menu-toggle" onclick="toggleMenu()">☰</button>
-        <h2>MOB <span>Net</span> VPN</h2>
-        <button onclick="logout()">Sair</button>
-    </header>
+<header class="top-header">
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
 
-    <aside id="sidebar" class="sidebar">
-        <h2>MOB <span>Net</span></h2>
+<aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span></h2>
 
-        <p class="menu-title">INÍCIO</p>
-        <button onclick="openPage('dashboard.html')">⌂ Início</button>
-        <button onclick="openPage('dashboard.html')">▦ Painel</button>
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▦ Painel</button>
 
-        <p class="menu-title">GESTÃO</p>
-        <button onclick="openPage('servers.html')">▣ Servidores</button>
-        <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
-        <button onclick="openPage('protocols.html')">▤ Protocolos</button>
-        <button onclick="openPage('devices.html')">▣ Dispositivos</button>
-        <button onclick="openPage('api.html')">‹/› API</button>
+    <p class="menu-title">GESTÃO</p>
+    <button onclick="openPage('servers.html')">▣ Servidores</button>
+    <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
+    <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
 
-        <p class="menu-title">RECURSOS</p>
-        <button onclick="openPage('updates.html')">▤ Atualizações</button>
-        <button class="active" onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+    <button class="active" onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
-        <p class="menu-title">CONTA</p>
-        <button onclick="openPage('profile.html')">♙ Perfil</button>
-        <button onclick="logout()">⇥ Sair</button>
-    </aside>
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
+</aside>
 
-    <main class="page">
+<main class="page-content">
 
-        <h2>Tsugumi AI</h2>
-        <p>Assistente inteligente do MOB Net VPN.</p>
+    <h2>Tsugumi AI</h2>
+    <p>Assistente inteligente do MOB Net VPN.</p>
 
-        <div class="server-card">
-            <h2>Tsugumi</h2>
-            <p>Olá, Luka! Sou a Tsugumi, a tua assistente do MOB Net VPN.</p>
-            <p>Estou preparada para ajudar na gestão e análise do painel.</p>
-            <span class="status checking">Aguardando ligação à inteligência artificial</span>
-        </div>
+    <section class="server-card">
+        <h2>✦ Tsugumi</h2>
 
+        <p>
+            Olá, Luka! Sou a Tsugumi, assistente administrativa
+            do MOB Net VPN.
+        </p>
+
+        <p>
+            Estou preparada para ajudar na análise,
+            organização e gestão do painel.
+        </p>
+
+        <span class="status checking">
+            Aguardando integração com IA
+        </span>
+    </section>
+
+    <section class="card">
         <h3>Centro de conversação</h3>
 
         <div id="chat-box" class="server-card">
-            <p><strong>Tsugumi:</strong> Como posso ajudar na gestão do MOB Net VPN?</p>
-        </div>
-
-        <form id="chat-form">
-            <label for="user-message">Escreve uma mensagem</label>
-            <textarea id="user-message"
-                placeholder="Fala com a Tsugumi..."
-                required></textarea>
-
-            <button type="submit">Enviar mensagem</button>
-        </form>
-
-        <h3>Assistência por voz</h3>
-
-        <div class="server-card">
-            <p>Voz feminina da Tsugumi</p>
-            <button type="button" id="voice-button">
-                🔊 Ouvir voz
-            </button>
-            <p id="voice-status">
-                A voz será configurada através da tecnologia de síntese de voz.
+            <p>
+                <strong>Tsugumi:</strong>
+                Olá! Como posso ajudar na gestão do MOB Net VPN?
             </p>
         </div>
 
-        <h3>Ferramentas da Tsugumi</h3>
+        <form id="chat-form">
+
+            <label for="user-message">Mensagem</label>
+
+            <textarea
+                id="user-message"
+                placeholder="Escreve uma mensagem para a Tsugumi..."
+                required
+            ></textarea>
+
+            <button type="submit">Enviar mensagem</button>
+
+            <p id="chat-status"></p>
+
+        </form>
+    </section>
+
+    <section class="card">
+        <h3>Assistência por voz</h3>
+
+        <p>Voz feminina da Tsugumi.</p>
+
+        <button type="button" id="voice-button">
+            🔊 Ouvir voz
+        </button>
+
+        <button type="button" id="stop-voice-button">
+            ■ Parar voz
+        </button>
+
+        <p id="voice-status">
+            Síntese de voz disponível neste navegador, quando suportada.
+        </p>
+    </section>
+
+    <section class="card">
+        <h3>Ferramentas inteligentes</h3>
 
         <div class="server-card">
-            <p>◉ Análise dos servidores</p>
-            <p>Identificação de problemas</p>
-            <p>Preparação de atualizações</p>
-            <p>Geração de relatórios</p>
-            <p>Assistência na gestão dos protocolos</p>
+            <h3>◉ Análise dos servidores</h3>
+            <p>Preparação de relatórios sobre o estado dos servidores.</p>
         </div>
 
+        <div class="server-card">
+            <h3>▣ Monitorização</h3>
+            <p>Identificação de falhas e problemas de conexão.</p>
+        </div>
+
+        <div class="server-card">
+            <h3>▤ Atualizações</h3>
+            <p>Preparação de avisos e informações para os utilizadores.</p>
+        </div>
+
+        <div class="server-card">
+            <h3>▥ Estatísticas</h3>
+            <p>Análise de tráfego, dispositivos e utilização da rede.</p>
+        </div>
+
+        <div class="server-card">
+            <h3>⚙ Gestão de protocolos</h3>
+            <p>Assistência na organização das configurações.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Centro de autorização</h3>
+
         <p>
-            As respostas inteligentes e a análise real dos servidores
-            serão ativadas após a integração com o backend.
+            Antes de qualquer alteração administrativa,
+            a Tsugumi deverá apresentar uma proposta
+            e aguardar a aprovação do administrador.
         </p>
 
-    </main>
+        <span class="status checking">
+            Aprovação manual obrigatória
+        </span>
+    </section>
 
-    <script src="../js/navigation.js"></script>
+    <div class="warning">
+        <p>
+            A conversação inteligente e as análises reais
+            dependem da integração com um serviço de IA
+            através do backend. A voz utiliza os recursos
+            disponíveis no navegador.
+        </p>
+    </div>
 
-    <script>
-        function toggleMenu() {
-            document.getElementById("sidebar").classList.toggle("open");
-        }
+</main>
 
-        document.getElementById("chat-form").addEventListener("submit", function(event) {
-            event.preventDefault();
-            alert("A Tsugumi será ligada à inteligência artificial na próxima etapa.");
-        });
-    </script>
+<script src="../js/navigation.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+
+const chatForm = document.getElementById("chat-form");
+const chatBox = document.getElementById("chat-box");
+const chatStatus = document.getElementById("chat-status");
+const userMessage = document.getElementById("user-message");
+
+chatForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const message = userMessage.value.trim();
+
+    if (!message) {
+        return;
+    }
+
+    const userLine = document.createElement("p");
+    userLine.textContent = "Tu: " + message;
+    chatBox.appendChild(userLine);
+
+    const assistantLine = document.createElement("p");
+    assistantLine.textContent =
+        "Tsugumi: A minha inteligência artificial ainda aguarda ligação ao backend.";
+    chatBox.appendChild(assistantLine);
+
+    userMessage.value = "";
+    chatStatus.textContent =
+        "Mensagem apresentada. Respostas inteligentes ainda não estão ligadas.";
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+});
+
+const voiceButton = document.getElementById("voice-button");
+const stopVoiceButton = document.getElementById("stop-voice-button");
+const voiceStatus = document.getElementById("voice-status");
+
+voiceButton.addEventListener("click", function() {
+    if (!("speechSynthesis" in window)) {
+        voiceStatus.textContent =
+            "Este navegador não suporta síntese de voz.";
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(
+        "Olá! Sou a Tsugumi, assistente do MOB Net VPN. Como posso ajudar?"
+    );
+
+    speech.lang = "pt-PT";
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const femaleVoice = voices.find(function(voice) {
+        return voice.lang.toLowerCase().startsWith("pt") &&
+            /female|feminina/i.test(voice.name);
+    });
+
+    if (femaleVoice) {
+        speech.voice = femaleVoice;
+    }
+
+    speech.onstart = function() {
+        voiceStatus.textContent = "A Tsugumi está a falar.";
+    };
+
+    speech.onend = function() {
+        voiceStatus.textContent = "Áudio terminado.";
+    };
+
+    speech.onerror = function() {
+        voiceStatus.textContent = "Não foi possível reproduzir a voz.";
+    };
+
+    window.speechSynthesis.speak(speech);
+});
+
+stopVoiceButton.addEventListener("click", function() {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        voiceStatus.textContent = "Voz interrompida.";
+    }
+});
+</script>
 
 </body>
-          </html>
-              
+    </html>
+    
