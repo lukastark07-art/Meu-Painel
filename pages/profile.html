@@ -1,1 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil - MOB Net VPN</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
+</head>
+<body>
 
+<header class="top-header">
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
+
+<aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span></h2>
+
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▦ Painel</button>
+
+    <p class="menu-title">GESTÃO</p>
+    <button onclick="openPage('servers.html')">▣ Servidores</button>
+    <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
+    <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
+
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+    <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
+
+    <p class="menu-title">CONTA</p>
+    <button class="active" onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
+</aside>
+
+<main class="page-content">
+
+    <h2>Perfil do administrador</h2>
+    <p>Informações da conta responsável pelo MOB Net VPN.</p>
+
+    <section class="server-card">
+        <h2>♙ Administrador</h2>
+        <p><strong>Nome:</strong> Luka</p>
+        <p><strong>Projeto:</strong> MOB Net VPN</p>
+        <p><strong>Função:</strong> Administrador</p>
+        <p><strong>Estado:</strong> <span class="status online">Conta configurada</span></p>
+    </section>
+
+    <section class="card">
+        <h3>Informações da conta</h3>
+
+        <label for="admin-name">Nome do administrador</label>
+        <input type="text" id="admin-name" value="Luka">
+
+        <label for="admin-email">E-mail da conta</label>
+        <input type="email" id="admin-email" readonly
+            placeholder="A carregar e-mail...">
+
+        <button type="button" id="save-profile">
+            Guardar alterações
+        </button>
+
+        <p id="profile-status">
+            O perfil está à espera da ligação à base de dados.
+        </p>
+    </section>
+
+    <section class="card">
+        <h3>Segurança da conta</h3>
+
+        <p>Autenticação através do Firebase.</p>
+        <p>Não partilhes a tua palavra-passe com outras pessoas.</p>
+
+        <button type="button" id="change-password">
+            Alterar palavra-passe
+        </button>
+
+        <p id="security-status"></p>
+    </section>
+
+    <section class="card">
+        <h3>Informações do painel</h3>
+        <p><strong>Nome:</strong> MOB Net VPN</p>
+        <p><strong>Versão do painel:</strong> 1.0</p>
+        <p><strong>Tipo de conta:</strong> Administrador</p>
+    </section>
+
+</main>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+
+import {
+    getAuth,
+    onAuthStateChanged,
+    updateProfile,
+    updatePassword
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "A_MESMA_API_KEY_DO_TEU_FIREBASE",
+    authDomain: "mob-net-vpn-panel.firebaseapp.com",
+    projectId: "mob-net-vpn-panel",
+    storageBucket: "mob-net-vpn-panel.firebasestorage.app",
+    messagingSenderId: "380329929566",
+    appId: "1:380329929566:web:5d298c866b8455a8543dcf"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const nameInput = document.getElementById("admin-name");
+const emailInput = document.getElementById("admin-email");
+const profileStatus = document.getElementById("profile-status");
+const securityStatus = document.getElementById("security-status");
+
+let currentUser = null;
+
+onAuthStateChanged(auth, function(user) {
+    if (!user) {
+        window.location.replace("../index.html");
+        return;
+    }
+
+    currentUser = user;
+    nameInput.value = user.displayName || "Luka";
+    emailInput.value = user.email || "";
+});
+
+document.getElementById("save-profile").addEventListener("click", async function() {
+    if (!currentUser) return;
+
+    const name = nameInput.value.trim();
+
+    if (!name) {
+        profileStatus.textContent = "Introduz um nome válido.";
+        return;
+    }
+
+    try {
+        await updateProfile(currentUser, {
+            displayName: name
+        });
+
+        profileStatus.textContent = "Nome atualizado com sucesso.";
+    } catch (error) {
+        console.error(error);
+        profileStatus.textContent =
+            "Não foi possível atualizar o perfil.";
+    }
+});
+
+document.getElementById("change-password").addEventListener("click", function() {
+    securityStatus.textContent =
+        "Para alterar a palavra-passe, será necessário confirmar novamente a identidade da conta através do Firebase.";
+});
+</script>
+
+<script src="../js/navigation.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+</script>
+
+</body>
+  </html>
+  
