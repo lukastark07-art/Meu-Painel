@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOB Net VPN - Mensagens</title>
+    <title>Mensagens - MOB Net VPN</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
 </head>
 <body>
 
-<header>
+<header class="top-header">
     <button id="menu-toggle" onclick="toggleMenu()">☰</button>
     <h2>MOB <span>Net</span> VPN</h2>
     <button onclick="logout()">Sair</button>
@@ -18,44 +19,52 @@
     <h2>MOB <span>Net</span></h2>
 
     <p class="menu-title">INÍCIO</p>
-    <button onclick="openPage('dashboard.html')">⌂ Painel</button>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▦ Painel</button>
 
     <p class="menu-title">GESTÃO</p>
     <button onclick="openPage('servers.html')">▣ Servidores</button>
     <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
     <button onclick="openPage('protocols.html')">▤ Protocolos</button>
     <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
+    <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
 
     <p class="menu-title">RECURSOS</p>
-    <button onclick="openPage('keys.html')">🔑 Códigos KEY</button>
     <button onclick="openPage('updates.html')">▤ Atualizações</button>
     <button class="active" onclick="openPage('messages.html')">✉ Mensagens</button>
     <button onclick="openPage('traffic.html')">▥ Tráfego</button>
     <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
     <p class="menu-title">CONTA</p>
-    <button onclick="openPage('profile.html')">♙ Meu perfil</button>
+    <button onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
 </aside>
 
-<main class="page">
+<main class="page-content">
 
-    <h2 class="page-title">Centro de mensagens</h2>
+    <h2>Centro de mensagens</h2>
 
-    <p class="page-description">
-        Publica avisos e informações para os utilizadores da MOB Net VPN.
+    <p>
+        Gere os comunicados e as informações que serão
+        apresentados aos utilizadores do MOB Net VPN.
     </p>
 
     <section class="card">
 
         <h3>Nova mensagem</h3>
 
-        <div class="form-group">
-            <label for="message-title">Título</label>
-            <input type="text" id="message-title"
-                   placeholder="Ex.: Manutenção dos servidores">
-        </div>
+        <form id="message-form">
 
-        <div class="form-group">
+            <label for="message-title">Título</label>
+            <input
+                type="text"
+                id="message-title"
+                placeholder="Ex.: Manutenção dos servidores"
+                maxlength="100"
+                required
+            >
+
             <label for="message-type">Tipo de mensagem</label>
             <select id="message-type">
                 <option value="Informação">Informação</option>
@@ -64,34 +73,62 @@
                 <option value="Atualização">Atualização</option>
                 <option value="Destaque">Destaque</option>
             </select>
-        </div>
 
-        <div class="form-group">
             <label for="message-content">Conteúdo</label>
-            <textarea id="message-content"
-                placeholder="Escreve a mensagem que os utilizadores vão receber..."></textarea>
-        </div>
+            <textarea
+                id="message-content"
+                placeholder="Escreve a mensagem que os utilizadores vão receber..."
+                required
+            ></textarea>
 
-        <div class="form-group">
             <label for="message-date">Data de publicação</label>
-            <input type="date" id="message-date">
-        </div>
+            <input type="date" id="message-date" required>
 
-        <button class="btn" onclick="publishMessage()">
-            Publicar mensagem
-        </button>
+            <button class="btn" type="submit">
+                Preparar mensagem
+            </button>
 
-        <p id="message-status" class="page-description"></p>
+            <p id="message-status"></p>
+
+        </form>
 
     </section>
 
     <section class="card">
-        <h3>Mensagens publicadas</h3>
+
+        <h3>Mensagens preparadas</h3>
 
         <div id="published-messages">
-            <p class="warning">Nenhuma mensagem registada.</p>
+            <p class="warning">
+                Nenhuma mensagem registada.
+            </p>
         </div>
+
     </section>
+
+    <section class="card">
+
+        <h3>Distribuição de mensagens</h3>
+
+        <p>O sistema será preparado para:</p>
+
+        <ul>
+            <li>Enviar comunicados para todos os utilizadores.</li>
+            <li>Apresentar avisos dentro da aplicação VPN.</li>
+            <li>Destacar mensagens importantes.</li>
+            <li>Agendar comunicados.</li>
+            <li>Consultar o histórico de publicações.</li>
+        </ul>
+
+    </section>
+
+    <div class="warning">
+        <p>
+            As mensagens ainda não são enviadas aos utilizadores.
+            A publicação real dependerá da integração com o backend
+            e da autorização do administrador.
+        </p>
+    </div>
 
 </main>
 
@@ -102,12 +139,24 @@ function toggleMenu() {
     document.getElementById("sidebar").classList.toggle("open");
 }
 
-function publishMessage() {
-    document.getElementById("message-status").textContent =
-        "A publicação será ativada quando ligarmos o backend seguro.";
-}
+document.getElementById("message-form").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const title = document.getElementById("message-title").value.trim();
+    const content = document.getElementById("message-content").value.trim();
+    const date = document.getElementById("message-date").value;
+    const status = document.getElementById("message-status");
+
+    if (!title || !content || !date) {
+        status.textContent = "Preenche todos os campos.";
+        return;
+    }
+
+    status.textContent =
+        "Mensagem validada e preparada. Aguarda a integração do backend para publicação.";
+});
 </script>
 
 </body>
-  </html>
-  
+    </html>
+    
