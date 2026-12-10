@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOB Net VPN - Tráfego</title>
+    <title>Tráfego - MOB Net VPN</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
 </head>
 <body>
 
-<header>
+<header class="top-header">
     <button id="menu-toggle" onclick="toggleMenu()">☰</button>
     <h2>MOB <span>Net</span> VPN</h2>
     <button onclick="logout()">Sair</button>
@@ -18,73 +19,113 @@
     <h2>MOB <span>Net</span></h2>
 
     <p class="menu-title">INÍCIO</p>
-    <button onclick="openPage('dashboard.html')">⌂ Painel</button>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▦ Painel</button>
 
     <p class="menu-title">GESTÃO</p>
     <button onclick="openPage('servers.html')">▣ Servidores</button>
     <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
     <button onclick="openPage('protocols.html')">▤ Protocolos</button>
     <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
+    <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
 
     <p class="menu-title">RECURSOS</p>
-    <button onclick="openPage('keys.html')">🔑 Códigos KEY</button>
     <button onclick="openPage('updates.html')">▤ Atualizações</button>
     <button onclick="openPage('messages.html')">✉ Mensagens</button>
     <button class="active" onclick="openPage('traffic.html')">▥ Tráfego</button>
     <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
     <p class="menu-title">CONTA</p>
-    <button onclick="openPage('profile.html')">♙ Meu perfil</button>
+    <button onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
 </aside>
 
-<main class="page">
+<main class="page-content">
 
-    <h2 class="page-title">Tráfego e estatísticas</h2>
+    <h2>Tráfego e estatísticas</h2>
 
-    <p class="page-description">
-        Acompanha a utilização da rede MOB Net VPN.
+    <p>
+        Acompanha a utilização da rede MOB Net VPN
+        e o desempenho das conexões.
     </p>
 
     <div class="stats-grid">
 
         <div class="stat-card">
             <h3>Tráfego recebido</h3>
-            <strong class="number">0 MB</strong>
+            <strong id="received-traffic">0 MB</strong>
         </div>
 
         <div class="stat-card">
             <h3>Tráfego enviado</h3>
-            <strong class="number">0 MB</strong>
+            <strong id="sent-traffic">0 MB</strong>
         </div>
 
         <div class="stat-card">
             <h3>Conexões bem-sucedidas</h3>
-            <strong class="number online">0</strong>
+            <strong id="successful-connections" class="status online">0</strong>
         </div>
 
         <div class="stat-card">
             <h3>Conexões falhadas</h3>
-            <strong class="number offline">0</strong>
+            <strong id="failed-connections" class="status offline">0</strong>
         </div>
 
     </div>
 
     <section class="card">
-        <h3>Utilização dos servidores</h3>
-        <p class="page-description">
-            Aqui serão apresentados os servidores mais utilizados,
-            depois da integração com o backend.
+        <h3>Consumo de dados</h3>
+
+        <p>Dados recebidos: <strong>0 MB</strong></p>
+        <p>Dados enviados: <strong>0 MB</strong></p>
+        <p>Consumo total: <strong>0 MB</strong></p>
+
+        <p class="warning">
+            Aguardando os dados enviados pelo backend.
         </p>
+    </section>
+
+    <section class="card">
+        <h3>Utilização dos servidores</h3>
+
+        <p>
+            Identificação dos servidores com maior atividade
+            e volume de tráfego.
+        </p>
+
         <div id="server-usage">
             <p class="warning">Aguardando dados de utilização.</p>
         </div>
     </section>
 
     <section class="card">
-        <h3>Taxa de sucesso</h3>
-        <p>Conexões bem-sucedidas: <strong>0%</strong></p>
-        <p>Conexões falhadas: <strong>0%</strong></p>
+        <h3>Taxa de sucesso das conexões</h3>
+
+        <p>Conexões bem-sucedidas: <strong id="success-rate">0%</strong></p>
+        <p>Conexões falhadas: <strong id="failure-rate">0%</strong></p>
+
+        <p class="warning">
+            As percentagens serão calculadas quando existirem
+            registos reais de conexão.
+        </p>
     </section>
+
+    <section class="card">
+        <h3>Histórico de atividade</h3>
+
+        <div id="traffic-history">
+            <p>Nenhum registo de tráfego disponível.</p>
+        </div>
+    </section>
+
+    <div class="warning">
+        <p>
+            Os valores apresentados são apenas valores iniciais.
+            A monitorização real exige que os servidores e a aplicação
+            MOB Net VPN enviem métricas para o backend.
+        </p>
+    </div>
 
 </main>
 
@@ -97,5 +138,4 @@ function toggleMenu() {
 </script>
 
 </body>
-  </html>
-  
+</html>
