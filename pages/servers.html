@@ -3,9 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Servidores - MOB Net VPN</title>
+
     <link rel="stylesheet" href="../css/style.css">
+
+    <!-- Proteção Firebase -->
+    <script type="module" src="../js/guard.js"></script>
 </head>
+
 <body>
 
     <header class="top-header">
@@ -15,66 +21,107 @@
     </header>
 
     <aside id="sidebar" class="sidebar">
+
         <h2>MOB <span>Net</span></h2>
 
         <p class="menu-title">INÍCIO</p>
-        <button onclick="openPage('dashboard.html')">⌂ Início</button>
-        <button onclick="openPage('dashboard.html')">▦ Painel</button>
+        <button onclick="openPage('dashboard.html')">⌂ Painel</button>
 
         <p class="menu-title">GESTÃO</p>
         <button class="active" onclick="openPage('servers.html')">▣ Servidores</button>
         <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
-        <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+        <button onclick="openPage('protocols.html')">▤ Protocolos e túneis</button>
         <button onclick="openPage('devices.html')">▣ Dispositivos</button>
         <button onclick="openPage('api.html')">‹/› API</button>
 
         <p class="menu-title">RECURSOS</p>
+        <button onclick="openPage('keys.html')">🔑 Códigos KEY</button>
         <button onclick="openPage('updates.html')">▤ Atualizações</button>
-        <button onclick="openPage('assistant.html')">✦ MOB AI</button>
+        <button onclick="openPage('messages.html')">✉ Mensagens</button>
+        <button onclick="openPage('traffic.html')">▥ Tráfego e estatísticas</button>
+
+        <p class="menu-title">INTELIGÊNCIA ARTIFICIAL</p>
+        <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
         <p class="menu-title">CONTA</p>
-        <button onclick="openPage('profile.html')">♙ Perfil</button>
+        <button onclick="openPage('profile.html')">♙ Meu perfil</button>
         <button onclick="logout()">⇥ Sair</button>
+
     </aside>
 
     <main class="page">
-        <h2>Gestão de servidores</h2>
-        <p>Administra os servidores do MOB Net VPN.</p>
 
-        <h3>Adicionar servidor</h3>
+        <h2 class="page-title">Gestão de servidores</h2>
 
-        <form id="server-form">
-            <label for="server-name">Nome do servidor</label>
-            <input id="server-name" type="text"
-                   placeholder="Ex.: Ubuntu Server 01" required>
-
-            <label for="server-host">Endereço do servidor</label>
-            <input id="server-host" type="text"
-                   placeholder="Endereço IP ou domínio" required>
-
-            <label for="server-port">Porta SSH</label>
-            <select id="server-port">
-                <option value="143">143</option>
-                <option value="443">443</option>
-                <option value="444">444</option>
-            </select>
-
-            <button type="submit">Adicionar servidor</button>
-        </form>
-
-        <h3>Servidores registados</h3>
-
-        <div id="server-list" class="server-card">
-            <p>Ainda não existem servidores registados.</p>
-        </div>
-
-        <p>
-            Os dados apresentados são locais e temporários.
-            A ligação real será configurada através do backend seguro.
+        <p class="page-description">
+            Administra os servidores do MOB Net VPN.
         </p>
+
+        <section class="card">
+
+            <h3>Adicionar servidor</h3>
+
+            <form id="server-form">
+
+                <div class="form-group">
+                    <label for="server-name">Nome do servidor</label>
+                    <input
+                        id="server-name"
+                        type="text"
+                        placeholder="Ex.: Ubuntu Server 01"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="server-host">Endereço do servidor</label>
+                    <input
+                        id="server-host"
+                        type="text"
+                        placeholder="Endereço IP ou domínio"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="server-port">Porta SSH</label>
+                    <select id="server-port">
+                        <option value="143">143</option>
+                        <option value="443">443</option>
+                        <option value="444">444</option>
+                    </select>
+                </div>
+
+                <button class="btn" type="submit">
+                    + Adicionar servidor
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="card">
+
+            <h3>Servidores registados</h3>
+
+            <div id="server-list" class="server-card">
+                <p>Ainda não existem servidores registados.</p>
+            </div>
+
+        </section>
+
+        <section class="card">
+            <h3>Informação</h3>
+            <p class="warning">
+                Os dados apresentados são locais e temporários.
+                A gestão real será ligada ao backend seguro.
+            </p>
+        </section>
+
     </main>
 
     <script src="../js/navigation.js"></script>
+
     <script>
         function toggleMenu() {
             document.getElementById("sidebar").classList.toggle("open");
@@ -82,5 +129,4 @@
     </script>
 
 </body>
-  </html>
-  
+</html>
