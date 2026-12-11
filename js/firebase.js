@@ -3,7 +3,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebas
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 const firebaseConfig = {
-    apiKey: "A_MESMA_API_KEY_DO_TEU_FIREBASE",
+    apiKey: "COLOCA_AQUI_A_API_KEY_CORRETA",
     authDomain: "mob-net-vpn-panel.firebaseapp.com",
     projectId: "mob-net-vpn-panel",
     storageBucket: "mob-net-vpn-panel.firebasestorage.app",
