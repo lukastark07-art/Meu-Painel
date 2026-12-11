@@ -3,130 +3,253 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Servidores - MOB Net VPN</title>
-
     <link rel="stylesheet" href="../css/style.css">
-
-    <!-- Proteção Firebase -->
     <script type="module" src="../js/guard.js"></script>
 </head>
-
 <body>
 
-    <header class="top-header">
-        <button id="menu-toggle" onclick="toggleMenu()">☰</button>
-        <h2>MOB <span>Net</span> VPN</h2>
-        <button onclick="logout()">Sair</button>
-    </header>
+<header class="top-header">
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
 
-    <aside id="sidebar" class="sidebar">
+<aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span></h2>
 
-        <h2>MOB <span>Net</span></h2>
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▦ Painel</button>
 
-        <p class="menu-title">INÍCIO</p>
-        <button onclick="openPage('dashboard.html')">⌂ Painel</button>
+    <p class="menu-title">GESTÃO</p>
+    <button class="active" onclick="openPage('servers.html')">▣ Servidores</button>
+    <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
+    <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
 
-        <p class="menu-title">GESTÃO</p>
-        <button class="active" onclick="openPage('servers.html')">▣ Servidores</button>
-        <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
-        <button onclick="openPage('protocols.html')">▤ Protocolos e túneis</button>
-        <button onclick="openPage('devices.html')">▣ Dispositivos</button>
-        <button onclick="openPage('api.html')">‹/› API</button>
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+    <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
 
-        <p class="menu-title">RECURSOS</p>
-        <button onclick="openPage('keys.html')">🔑 Códigos KEY</button>
-        <button onclick="openPage('updates.html')">▤ Atualizações</button>
-        <button onclick="openPage('messages.html')">✉ Mensagens</button>
-        <button onclick="openPage('traffic.html')">▥ Tráfego e estatísticas</button>
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
+</aside>
 
-        <p class="menu-title">INTELIGÊNCIA ARTIFICIAL</p>
-        <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
+<main class="page-content">
 
-        <p class="menu-title">CONTA</p>
-        <button onclick="openPage('profile.html')">♙ Meu perfil</button>
-        <button onclick="logout()">⇥ Sair</button>
+    <h2>Gestão de servidores</h2>
+    <p>Regista e organiza os servidores do MOB Net VPN.</p>
 
-    </aside>
+    <section class="server-card">
+        <h3>Adicionar servidor</h3>
 
-    <main class="page">
+        <form id="server-form">
 
-        <h2 class="page-title">Gestão de servidores</h2>
+            <label for="server-name">Nome do servidor</label>
+            <input id="server-name" type="text"
+                placeholder="Ex.: Servidor Moçambique 01" required>
 
-        <p class="page-description">
-            Administra os servidores do MOB Net VPN.
+            <label for="server-host">Endereço IP ou domínio</label>
+            <input id="server-host" type="text"
+                placeholder="Endereço do servidor" required>
+
+            <label for="server-port">Porta</label>
+            <input id="server-port" type="number"
+                min="1" max="65535" placeholder="443" required>
+
+            <label for="server-protocol">Protocolo</label>
+            <select id="server-protocol" required>
+                <option value="">Selecionar protocolo</option>
+                <option value="SSH">SSH Tunnel</option>
+                <option value="V2Ray">V2Ray</option>
+                <option value="VLESS">VLESS</option>
+                <option value="OpenVPN">OpenVPN</option>
+                <option value="WireGuard">WireGuard</option>
+            </select>
+
+            <button type="submit" id="save-server">
+                Guardar servidor
+            </button>
+
+            <p id="form-status"></p>
+        </form>
+    </section>
+
+    <section class="server-card">
+        <h3>Servidores registados</h3>
+
+        <p id="server-count">A carregar servidores...</p>
+
+        <div id="server-list">
+            A consultar a base de dados...
+        </div>
+    </section>
+
+    <div class="warning">
+        <p>
+            Estes registos guardam os dados administrativos dos servidores.
+            A ligação VPN real, a monitorização e a gestão de credenciais
+            ainda precisam de integração com um backend seguro.
         </p>
+    </div>
 
-        <section class="card">
+</main>
 
-            <h3>Adicionar servidor</h3>
+<script src="../js/navigation.js"></script>
 
-            <form id="server-form">
+<script>
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+</script>
 
-                <div class="form-group">
-                    <label for="server-name">Nome do servidor</label>
-                    <input
-                        id="server-name"
-                        type="text"
-                        placeholder="Ex.: Ubuntu Server 01"
-                        required
-                    >
-                </div>
+<script type="module">
+import { db, auth } from "../js/firebase.js";
 
-                <div class="form-group">
-                    <label for="server-host">Endereço do servidor</label>
-                    <input
-                        id="server-host"
-                        type="text"
-                        placeholder="Endereço IP ou domínio"
-                        required
-                    >
-                </div>
+import {
+    collection,
+    addDoc,
+    getDocs,
+    deleteDoc,
+    doc,
+    query,
+    orderBy,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-                <div class="form-group">
-                    <label for="server-port">Porta SSH</label>
-                    <select id="server-port">
-                        <option value="143">143</option>
-                        <option value="443">443</option>
-                        <option value="444">444</option>
-                    </select>
-                </div>
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
-                <button class="btn" type="submit">
-                    + Adicionar servidor
-                </button>
+const form = document.getElementById("server-form");
+const list = document.getElementById("server-list");
+const count = document.getElementById("server-count");
+const status = document.getElementById("form-status");
+const saveButton = document.getElementById("save-server");
 
-            </form>
+let adminReady = false;
 
-        </section>
+onAuthStateChanged(auth, async function(user) {
+    if (!user) return;
 
-        <section class="card">
+    adminReady = true;
+    await loadServers();
+});
 
-            <h3>Servidores registados</h3>
+async function loadServers() {
+    list.textContent = "A carregar...";
 
-            <div id="server-list" class="server-card">
-                <p>Ainda não existem servidores registados.</p>
-            </div>
+    try {
+        const serversQuery = query(
+            collection(db, "servers"),
+            orderBy("createdAt", "desc")
+        );
 
-        </section>
+        const result = await getDocs(serversQuery);
 
-        <section class="card">
-            <h3>Informação</h3>
-            <p class="warning">
-                Os dados apresentados são locais e temporários.
-                A gestão real será ligada ao backend seguro.
-            </p>
-        </section>
+        list.replaceChildren();
+        count.textContent = "Total de servidores: " + result.size;
 
-    </main>
-
-    <script src="../js/navigation.js"></script>
-
-    <script>
-        function toggleMenu() {
-            document.getElementById("sidebar").classList.toggle("open");
+        if (result.empty) {
+            list.textContent = "Ainda não existem servidores registados.";
+            return;
         }
-    </script>
+
+        result.forEach(function(serverDoc) {
+            const data = serverDoc.data();
+
+            const card = document.createElement("div");
+            card.className = "server-card";
+
+            const title = document.createElement("h3");
+            title.textContent = data.name || "Servidor sem nome";
+
+            const host = document.createElement("p");
+            host.textContent = "Endereço: " + (data.host || "-");
+
+            const port = document.createElement("p");
+            port.textContent = "Porta: " + (data.port || "-");
+
+            const protocol = document.createElement("p");
+            protocol.textContent = "Protocolo: " + (data.protocol || "-");
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.textContent = "Eliminar servidor";
+
+            removeButton.addEventListener("click", async function() {
+                if (!confirm("Queres eliminar este registo?")) return;
+
+                try {
+                    await deleteDoc(doc(db, "servers", serverDoc.id));
+                    await loadServers();
+                    status.textContent = "Registo eliminado.";
+                } catch (error) {
+                    console.error(error);
+                    status.textContent = "Não foi possível eliminar.";
+                }
+            });
+
+            card.append(title, host, port, protocol, removeButton);
+            list.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error(error);
+        list.textContent =
+            "Erro ao consultar servidores. Verifica as regras do Firestore.";
+    }
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!adminReady) {
+        status.textContent = "A sessão administrativa ainda não foi confirmada.";
+        return;
+    }
+
+    const name = document.getElementById("server-name").value.trim();
+    const host = document.getElementById("server-host").value.trim();
+    const port = Number(document.getElementById("server-port").value);
+    const protocol = document.getElementById("server-protocol").value;
+
+    if (!name || !host || !port || port < 1 || port > 65535 || !protocol) {
+        status.textContent = "Verifica os dados introduzidos.";
+        return;
+    }
+
+    saveButton.disabled = true;
+    status.textContent = "A guardar na base de dados...";
+
+    try {
+        await addDoc(collection(db, "servers"), {
+            name,
+            host,
+            port,
+            protocol,
+            createdAt: serverTimestamp()
+        });
+
+        form.reset();
+        status.textContent = "Servidor registado com sucesso!";
+        await loadServers();
+
+    } catch (error) {
+        console.error(error);
+        status.textContent =
+            "Erro ao guardar. Verifica as permissões do Firestore.";
+    } finally {
+        saveButton.disabled = false;
+    }
+});
+</script>
 
 </body>
 </html>
