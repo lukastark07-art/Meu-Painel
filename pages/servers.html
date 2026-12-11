@@ -6,7 +6,76 @@
     <title>Servidores - MOB Net VPN</title>
     <link rel="stylesheet" href="../css/style.css">
     <script type="module" src="../js/guard.js"></script>
+
+    <style>
+        .config-section {
+            display: none;
+            margin-top: 18px;
+        }
+
+        .config-section.active {
+            display: block;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field-grid > div {
+            min-width: 0;
+        }
+
+        .field-full {
+            grid-column: 1 / -1;
+        }
+
+        .server-card input,
+        .server-card select,
+        .server-card textarea {
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+        }
+
+        .server-card textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .import-box {
+            border: 1px dashed #368cff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 18px;
+        }
+
+        .server-entry {
+            border: 1px solid rgba(70,130,255,.35);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .server-entry button {
+            margin: 5px 5px 0 0;
+        }
+
+        .small-note {
+            color: #999;
+            font-size: 12px;
+        }
+
+        @media(max-width:600px) {
+            .field-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <header class="top-header">
@@ -44,58 +113,404 @@
 <main class="page-content">
 
     <h2>Gestão de servidores</h2>
-    <p>Regista e organiza os servidores do MOB Net VPN.</p>
+    <p>Configura e administra os servidores do MOB Net VPN.</p>
 
     <section class="server-card">
-        <h3>Adicionar servidor</h3>
+
+        <h3>Adicionar / editar servidor</h3>
 
         <form id="server-form">
 
+            <input type="hidden" id="server-id">
+
             <label for="server-name">Nome do servidor</label>
             <input id="server-name" type="text"
-                placeholder="Ex.: Servidor Moçambique 01" required>
+                placeholder="Ex.: MyMuze SSH 01" required>
 
             <label for="server-host">Endereço IP ou domínio</label>
             <input id="server-host" type="text"
                 placeholder="Endereço do servidor" required>
 
-            <label for="server-port">Porta</label>
-            <input id="server-port" type="number"
-                min="1" max="65535" placeholder="443" required>
-
             <label for="server-protocol">Protocolo</label>
             <select id="server-protocol" required>
-                <option value="">Selecionar protocolo</option>
                 <option value="SSH">SSH Tunnel</option>
-                <option value="V2Ray">V2Ray</option>
+                <option value="VMESS">V2Ray VMess</option>
                 <option value="VLESS">VLESS</option>
-                <option value="OpenVPN">OpenVPN</option>
-                <option value="WireGuard">WireGuard</option>
+                <option value="TROJAN">Trojan</option>
+                <option value="OPENVPN">OpenVPN</option>
+                <option value="WIREGUARD">WireGuard</option>
             </select>
 
-            <button type="submit" id="save-server">
+            <!-- SSH -->
+
+            <div id="ssh-section" class="config-section active">
+
+                <h3>Configuração SSH Tunnel</h3>
+
+                <div class="field-grid">
+
+                    <div>
+                        <label for="ssh-username">Nome de utilizador</label>
+                        <input id="ssh-username" type="text"
+                            autocomplete="off" placeholder="Utilizador SSH">
+                    </div>
+
+                    <div>
+                        <label for="ssh-password">Palavra-passe</label>
+                        <input id="ssh-password" type="password"
+                            autocomplete="new-password"
+                            placeholder="Palavra-passe SSH">
+                    </div>
+
+                    <div>
+                        <label for="ssh-port">Porta</label>
+                        <input id="ssh-port" type="number"
+                            min="1" max="65535" placeholder="443">
+                    </div>
+
+                    <div>
+                        <label for="ssh-sni">SNI (opcional)</label>
+                        <input id="ssh-sni" type="text"
+                            placeholder="Ex.: exemplo.com">
+                    </div>
+
+                    <div class="field-full">
+                        <label for="ssh-payload">Payload</label>
+                        <textarea id="ssh-payload"
+                            placeholder="Payload do servidor SSH"></textarea>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- VMESS -->
+
+            <div id="vmess-section" class="config-section">
+
+                <h3>Configuração V2Ray VMess</h3>
+
+                <div class="field-grid">
+
+                    <div class="field-full">
+                        <label for="vmess-uuid">UUID</label>
+                        <input id="vmess-uuid" type="text"
+                            autocomplete="off" placeholder="UUID do utilizador">
+                    </div>
+
+                    <div>
+                        <label for="vmess-port">Porta</label>
+                        <input id="vmess-port" type="number"
+                            min="1" max="65535" placeholder="443">
+                    </div>
+
+                    <div>
+                        <label for="vmess-alterid">AlterID</label>
+                        <input id="vmess-alterid" type="number"
+                            min="0" placeholder="0">
+                    </div>
+
+                    <div>
+                        <label for="vmess-encryption">Encryption</label>
+                        <select id="vmess-encryption">
+                            <option value="auto">auto</option>
+                            <option value="none">none</option>
+                            <option value="aes-128-gcm">aes-128-gcm</option>
+                            <option value="chacha20-poly1305">chacha20-poly1305</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vmess-network">Transporte</label>
+                        <select id="vmess-network">
+                            <option value="tcp">TCP</option>
+                            <option value="ws">WebSocket</option>
+                            <option value="grpc">gRPC</option>
+                            <option value="httpupgrade">HTTP Upgrade</option>
+                            <option value="kcp">mKCP</option>
+                            <option value="quic">QUIC</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vmess-tls">Segurança TLS</label>
+                        <select id="vmess-tls">
+                            <option value="none">Sem TLS</option>
+                            <option value="tls">TLS</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vmess-sni">SNI</label>
+                        <input id="vmess-sni" type="text"
+                            placeholder="Nome do servidor TLS">
+                    </div>
+
+                    <div>
+                        <label for="vmess-host">Host</label>
+                        <input id="vmess-host" type="text"
+                            placeholder="Host do transporte">
+                    </div>
+
+                    <div class="field-full">
+                        <label for="vmess-path">Path</label>
+                        <input id="vmess-path" type="text"
+                            placeholder="/caminho">
+                    </div>
+
+                    <div class="field-full">
+                        <label for="vmess-payload">Payload (quando aplicável)</label>
+                        <textarea id="vmess-payload"
+                            placeholder="Payload opcional"></textarea>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- VLESS -->
+
+            <div id="vless-section" class="config-section">
+
+                <h3>Configuração VLESS</h3>
+
+                <label for="vless-uuid">UUID</label>
+                <input id="vless-uuid" type="text"
+                    placeholder="UUID do utilizador">
+
+                <div class="field-grid">
+
+                    <div>
+                        <label for="vless-port">Porta</label>
+                        <input id="vless-port" type="number"
+                            min="1" max="65535" placeholder="443">
+                    </div>
+
+                    <div>
+                        <label for="vless-network">Transporte</label>
+                        <select id="vless-network">
+                            <option value="tcp">TCP</option>
+                            <option value="ws">WebSocket</option>
+                            <option value="grpc">gRPC</option>
+                            <option value="httpupgrade">HTTP Upgrade</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vless-security">Segurança</label>
+                        <select id="vless-security">
+                            <option value="none">None</option>
+                            <option value="tls">TLS</option>
+                            <option value="reality">REALITY</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vless-sni">SNI</label>
+                        <input id="vless-sni" type="text">
+                    </div>
+
+                    <div>
+                        <label for="vless-host">Host</label>
+                        <input id="vless-host" type="text">
+                    </div>
+
+                    <div>
+                        <label for="vless-path">Path</label>
+                        <input id="vless-path" type="text">
+                    </div>
+
+                    <div class="field-full">
+                        <label for="vless-payload">Payload (opcional)</label>
+                        <textarea id="vless-payload"></textarea>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TROJAN -->
+
+            <div id="trojan-section" class="config-section">
+
+                <h3>Configuração Trojan</h3>
+
+                <label for="trojan-password">Password / Secret</label>
+                <input id="trojan-password" type="password"
+                    autocomplete="new-password">
+
+                <div class="field-grid">
+
+                    <div>
+                        <label for="trojan-port">Porta</label>
+                        <input id="trojan-port" type="number"
+                            min="1" max="65535" placeholder="443">
+                    </div>
+
+                    <div>
+                        <label for="trojan-sni">SNI</label>
+                        <input id="trojan-sni" type="text">
+                    </div>
+
+                    <div>
+                        <label for="trojan-network">Transporte</label>
+                        <select id="trojan-network">
+                            <option value="tcp">TCP</option>
+                            <option value="ws">WebSocket</option>
+                            <option value="grpc">gRPC</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="trojan-host">Host</label>
+                        <input id="trojan-host" type="text">
+                    </div>
+
+                    <div class="field-full">
+                        <label for="trojan-path">Path</label>
+                        <input id="trojan-path" type="text">
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- OPENVPN -->
+
+            <div id="openvpn-section" class="config-section">
+
+                <h3>Configuração OpenVPN</h3>
+
+                <div class="field-grid">
+
+                    <div>
+                        <label for="openvpn-username">Nome de utilizador</label>
+                        <input id="openvpn-username" type="text">
+                    </div>
+
+                    <div>
+                        <label for="openvpn-password">Palavra-passe</label>
+                        <input id="openvpn-password" type="password"
+                            autocomplete="new-password">
+                    </div>
+
+                    <div>
+                        <label for="openvpn-port">Porta</label>
+                        <input id="openvpn-port" type="number"
+                            min="1" max="65535">
+                    </div>
+
+                    <div>
+                        <label for="openvpn-transport">Transporte</label>
+                        <select id="openvpn-transport">
+                            <option value="udp">UDP</option>
+                            <option value="tcp">TCP</option>
+                        </select>
+                    </div>
+
+                    <div class="field-full">
+                        <label for="openvpn-config">Configuração .ovpn</label>
+                        <textarea id="openvpn-config"
+                            placeholder="Conteúdo do ficheiro de configuração"></textarea>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- WIREGUARD -->
+
+            <div id="wireguard-section" class="config-section">
+
+                <h3>Configuração WireGuard</h3>
+
+                <label for="wg-public-key">Chave pública do servidor</label>
+                <input id="wg-public-key" type="text">
+
+                <label for="wg-private-key">Chave privada do cliente</label>
+                <input id="wg-private-key" type="password"
+                    autocomplete="new-password">
+
+                <div class="field-grid">
+
+                    <div>
+                        <label for="wg-port">Porta</label>
+                        <input id="wg-port" type="number"
+                            min="1" max="65535" placeholder="51820">
+                    </div>
+
+                    <div>
+                        <label for="wg-address">Endereço do cliente</label>
+                        <input id="wg-address" type="text"
+                            placeholder="Endereço da interface">
+                    </div>
+
+                    <div class="field-full">
+                        <label for="wg-endpoint">Endpoint</label>
+                        <input id="wg-endpoint" type="text">
+                    </div>
+
+                </div>
+            </div>
+
+            <button type="submit" id="save-button">
                 Guardar servidor
             </button>
 
+            <button type="button" id="cancel-edit" hidden>
+                Cancelar edição
+            </button>
+
             <p id="form-status"></p>
+
         </form>
     </section>
 
+    <!-- IMPORTAÇÃO -->
+
     <section class="server-card">
+
+        <h3>Importar configuração V2Ray</h3>
+
+        <div class="import-box">
+
+            <label for="import-data">
+                Cola um link VMess, VLESS ou JSON
+            </label>
+
+            <textarea id="import-data"
+                placeholder="vmess://...&#10;vless://...&#10;ou cola aqui o JSON"></textarea>
+
+            <button type="button" id="import-button">
+                Importar e preencher campos
+            </button>
+
+            <p id="import-status"></p>
+
+            <p class="small-note">
+                A importação é feita localmente no navegador.
+                Confirma os campos antes de guardar.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- LISTA -->
+
+    <section class="server-card">
+
         <h3>Servidores registados</h3>
 
-        <p id="server-count">A carregar servidores...</p>
+        <p id="server-count">A carregar...</p>
 
         <div id="server-list">
-            A consultar a base de dados...
+            A consultar Firestore...
         </div>
+
     </section>
 
     <div class="warning">
         <p>
-            Estes registos guardam os dados administrativos dos servidores.
-            A ligação VPN real, a monitorização e a gestão de credenciais
-            ainda precisam de integração com um backend seguro.
+            As credenciais introduzidas nesta página permanecem apenas
+            no formulário do navegador. Não são enviadas para o Firestore.
+            Para guardar palavras-passe, UUIDs e chaves privadas de forma
+            persistente, será necessário implementar um backend seguro.
         </p>
     </div>
 
@@ -110,16 +525,16 @@ function toggleMenu() {
 </script>
 
 <script type="module">
+
 import { db, auth } from "../js/firebase.js";
 
 import {
     collection,
     addDoc,
     getDocs,
+    updateDoc,
     deleteDoc,
     doc,
-    query,
-    orderBy,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
@@ -127,129 +542,84 @@ import {
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
-const form = document.getElementById("server-form");
-const list = document.getElementById("server-list");
-const count = document.getElementById("server-count");
-const status = document.getElementById("form-status");
-const saveButton = document.getElementById("save-server");
+const $ = id => document.getElementById(id);
+
+const protocol = $("server-protocol");
+const form = $("server-form");
+const status = $("form-status");
+const list = $("server-list");
+const count = $("server-count");
 
 let adminReady = false;
+let servers = [];
 
-onAuthStateChanged(auth, async function(user) {
-    if (!user) return;
+const sections = {
+    SSH: "ssh-section",
+    VMESS: "vmess-section",
+    VLESS: "vless-section",
+    TROJAN: "trojan-section",
+    OPENVPN: "openvpn-section",
+    WIREGUARD: "wireguard-section"
+};
 
-    adminReady = true;
-    await loadServers();
-});
+function showProtocol() {
+    Object.values(sections).forEach(id => {
+        $(id).classList.remove("active");
+    });
 
-async function loadServers() {
-    list.textContent = "A carregar...";
+    $(sections[protocol.value]).classList.add("active");
+}
 
-    try {
-        const serversQuery = query(
-            collection(db, "servers"),
-            orderBy("createdAt", "desc")
-        );
+protocol.addEventListener("change", showProtocol);
 
-        const result = await getDocs(serversQuery);
+function value(id) {
+    return $(id).value.trim();
+}
 
-        list.replaceChildren();
-        count.textContent = "Total de servidores: " + result.size;
-
-        if (result.empty) {
-            list.textContent = "Ainda não existem servidores registados.";
-            return;
-        }
-
-        result.forEach(function(serverDoc) {
-            const data = serverDoc.data();
-
-            const card = document.createElement("div");
-            card.className = "server-card";
-
-            const title = document.createElement("h3");
-            title.textContent = data.name || "Servidor sem nome";
-
-            const host = document.createElement("p");
-            host.textContent = "Endereço: " + (data.host || "-");
-
-            const port = document.createElement("p");
-            port.textContent = "Porta: " + (data.port || "-");
-
-            const protocol = document.createElement("p");
-            protocol.textContent = "Protocolo: " + (data.protocol || "-");
-
-            const removeButton = document.createElement("button");
-            removeButton.type = "button";
-            removeButton.textContent = "Eliminar servidor";
-
-            removeButton.addEventListener("click", async function() {
-                if (!confirm("Queres eliminar este registo?")) return;
-
-                try {
-                    await deleteDoc(doc(db, "servers", serverDoc.id));
-                    await loadServers();
-                    status.textContent = "Registo eliminado.";
-                } catch (error) {
-                    console.error(error);
-                    status.textContent = "Não foi possível eliminar.";
-                }
-            });
-
-            card.append(title, host, port, protocol, removeButton);
-            list.appendChild(card);
-        });
-
-    } catch (error) {
-        console.error(error);
-        list.textContent =
-            "Erro ao consultar servidores. Verifica as regras do Firestore.";
+function setValue(id, val) {
+    if (val !== undefined && val !== null) {
+        $(id).value = val;
     }
 }
 
-form.addEventListener("submit", async function(event) {
-    event.preventDefault();
+function clearCredentials() {
+    [
+        "ssh-password",
+        "vmess-uuid",
+        "vless-uuid",
+        "trojan-password",
+        "openvpn-password",
+        "wg-private-key"
+    ].forEach(id => $(id).value = "");
+}
 
-    if (!adminReady) {
-        status.textContent = "A sessão administrativa ainda não foi confirmada.";
-        return;
-    }
+function clearForm() {
+    form.reset();
+    $("server-id").value = "";
+    $("save-button").textContent = "Guardar servidor";
+    $("cancel-edit").hidden = true;
+    clearCredentials();
+    showProtocol();
+}
 
-    const name = document.getElementById("server-name").value.trim();
-    const host = document.getElementById("server-host").value.trim();
-    const port = Number(document.getElementById("server-port").value);
-    const protocol = document.getElementById("server-protocol").value;
+$("cancel-edit").addEventListener("click", clearForm);
 
-    if (!name || !host || !port || port < 1 || port > 65535 || !protocol) {
-        status.textContent = "Verifica os dados introduzidos.";
-        return;
-    }
+function decodeBase64(text) {
+    const normalized = text.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(normalized);
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+}
 
-    saveButton.disabled = true;
-    status.textContent = "A guardar na base de dados...";
+function parseVmess(input) {
+    const encoded = input.substring("vmess://".length).split("#")[0];
+    const data = JSON.parse(decodeBase64(encoded));
 
-    try {
-        await addDoc(collection(db, "servers"), {
-            name,
-            host,
-            port,
-            protocol,
-            createdAt: serverTimestamp()
-        });
+    protocol.value = "VMESS";
 
-        form.reset();
-        status.textContent = "Servidor registado com sucesso!";
-        await loadServers();
-
-    } catch (error) {
-        console.error(error);
-        status.textContent =
-            "Erro ao guardar. Verifica as permissões do Firestore.";
-    } finally {
-        saveButton.disabled = false;
-    }
-});
-</script>
-
-</body>
-</html>
+    setValue("server-name", data.ps || "");
+    setValue("server-host", data.add || "");
+    setValue("vmess-uuid", data.id || "");
+    setValue("vmess-port", data.port || "");
+    setValue("vmess-alterid", data.aid ?? "0");
+                                
