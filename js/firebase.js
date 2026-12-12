@@ -20,29 +20,28 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
-
 export const db = getFirestore(app);
 
 export const API_BASE_URL =
     "https://mob-net-vpn-api.luka01stark.workers.dev";
 
-// Verificar se o backend está online
+// Verificar o estado do backend
 export async function checkBackend() {
     const result = await fetch(`${API_BASE_URL}/health`);
 
     if (!result.ok) {
-        throw new Error("Não foi possível contactar o backend.");
+        throw new Error("Backend indisponível.");
     }
 
     return await result.json();
 }
 
-// Verificar se o administrador está autorizado
+// Verificar autorização do administrador
 export async function checkBackendAdmin() {
     const user = auth.currentUser;
 
     if (!user) {
-        throw new Error("É necessário iniciar sessão.");
+        throw new Error("Sessão não encontrada.");
     }
 
     const token = await user.getIdToken();
