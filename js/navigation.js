@@ -1,21 +1,49 @@
-window.openPage = function(page) {
+function openPage(page) {
     window.location.href = page;
-};
+}
 
-window.logout = async function() {
-    try {
-        const { auth } = await import("./firebase.js");
+function logout() {
+    window.location.href = "../index.html";
+}
 
-        const { signOut } = await import(
-            "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js"
-        );
+function applyTheme(theme) {
+    document.body.dataset.theme = theme;
 
-        await signOut(auth);
+    const button = document.getElementById("theme-toggle");
 
-        window.location.replace("../index.html");
-
-    } catch (error) {
-        console.error("Erro ao terminar sessão:", error);
-        alert("Não foi possível terminar a sessão.");
+    if (button) {
+        button.textContent =
+            theme === "dark" ? "☀ Modo claro" : "☾ Modo escuro";
     }
-};
+}
+
+function toggleTheme() {
+    const current =
+        document.body.dataset.theme || "dark";
+
+    const next = current === "dark" ? "light" : "dark";
+
+    localStorage.setItem("mobnet-theme", next);
+    applyTheme(next);
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    const savedTheme =
+        localStorage.getItem("mobnet-theme") || "dark";
+
+    applyTheme(savedTheme);
+
+    const header = document.querySelector(".top-header");
+
+    if (header && !document.getElementById("theme-toggle")) {
+        const button = document.createElement("button");
+
+        button.id = "theme-toggle";
+        button.type = "button";
+        button.addEventListener("click", toggleTheme);
+
+        header.appendChild(button);
+        applyTheme(savedTheme);
+    }
+});
+            
