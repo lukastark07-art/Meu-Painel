@@ -9,7 +9,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "MANTEM_AQUI_A_MESMA_API_KEY_QUE_JA_TENS",
+    apiKey: "AIzaSyDrRF9lpXefC-MT2Fr-bb9Q5R2y3QQXhZc",
     authDomain: "mob-net-vpn-panel.firebaseapp.com",
     projectId: "mob-net-vpn-panel",
     storageBucket: "mob-net-vpn-panel.firebasestorage.app",
