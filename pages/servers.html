@@ -63,6 +63,81 @@
             margin: 5px 5px 0 0;
         }
 
+        .server-order {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .server-order h3 {
+            margin: 0;
+        }
+
+        .server-state {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid transparent;
+        }
+
+        .server-state.online {
+            color: #087a35;
+            background: rgba(0, 200, 83, .15);
+            border-color: #16a34a;
+        }
+
+        .server-state.offline {
+            color: #c62828;
+            background: rgba(244, 67, 54, .13);
+            border-color: #dc2626;
+        }
+
+        .server-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .server-actions button {
+            margin: 0;
+        }
+
+        .state-button {
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .state-button.activate {
+            background: #16a34a;
+            color: white;
+        }
+
+        .state-button.deactivate {
+            background: #dc2626;
+            color: white;
+        }
+
+        .server-entry .edit-button {
+            background: #1976d2;
+            color: white;
+        }
+
+        .server-entry .delete-button {
+            background: #dc2626;
+            color: white;
+        }
+
         .small-note {
             color: #999;
             font-size: 12px;
@@ -71,6 +146,10 @@
         @media(max-width:600px) {
             .field-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .server-order {
+                align-items: flex-start;
             }
         }
     </style>
@@ -116,7 +195,6 @@
     <p>Configura e administra os servidores do MOB Net VPN.</p>
 
     <section class="server-card">
-
         <h3>Adicionar / editar servidor</h3>
 
         <form id="server-form">
@@ -142,13 +220,10 @@
             </select>
 
             <!-- SSH -->
-
             <div id="ssh-section" class="config-section active">
-
                 <h3>Configuração SSH Tunnel</h3>
 
                 <div class="field-grid">
-
                     <div>
                         <label for="ssh-username">Nome de utilizador</label>
                         <input id="ssh-username" type="text"
@@ -179,18 +254,14 @@
                         <textarea id="ssh-payload"
                             placeholder="Payload do servidor SSH"></textarea>
                     </div>
-
                 </div>
             </div>
 
             <!-- VMESS -->
-
             <div id="vmess-section" class="config-section">
-
                 <h3>Configuração V2Ray VMess</h3>
 
                 <div class="field-grid">
-
                     <div class="field-full">
                         <label for="vmess-uuid">UUID</label>
                         <input id="vmess-uuid" type="text"
@@ -262,14 +333,11 @@
                         <textarea id="vmess-payload"
                             placeholder="Payload opcional"></textarea>
                     </div>
-
                 </div>
             </div>
 
             <!-- VLESS -->
-
             <div id="vless-section" class="config-section">
-
                 <h3>Configuração VLESS</h3>
 
                 <label for="vless-uuid">UUID</label>
@@ -277,7 +345,6 @@
                     placeholder="UUID do utilizador">
 
                 <div class="field-grid">
-
                     <div>
                         <label for="vless-port">Porta</label>
                         <input id="vless-port" type="number"
@@ -322,14 +389,9 @@
                         <label for="vless-payload">Payload (opcional)</label>
                         <textarea id="vless-payload"></textarea>
                     </div>
-
                 </div>
-            </div>
-
-            <!-- TROJAN -->
-
+                    </div>            <!-- TROJAN -->
             <div id="trojan-section" class="config-section">
-
                 <h3>Configuração Trojan</h3>
 
                 <label for="trojan-password">Password / Secret</label>
@@ -337,7 +399,6 @@
                     autocomplete="new-password">
 
                 <div class="field-grid">
-
                     <div>
                         <label for="trojan-port">Porta</label>
                         <input id="trojan-port" type="number"
@@ -367,18 +428,14 @@
                         <label for="trojan-path">Path</label>
                         <input id="trojan-path" type="text">
                     </div>
-
                 </div>
             </div>
 
             <!-- OPENVPN -->
-
             <div id="openvpn-section" class="config-section">
-
                 <h3>Configuração OpenVPN</h3>
 
                 <div class="field-grid">
-
                     <div>
                         <label for="openvpn-username">Nome de utilizador</label>
                         <input id="openvpn-username" type="text">
@@ -409,14 +466,11 @@
                         <textarea id="openvpn-config"
                             placeholder="Conteúdo do ficheiro de configuração"></textarea>
                     </div>
-
                 </div>
             </div>
 
             <!-- WIREGUARD -->
-
             <div id="wireguard-section" class="config-section">
-
                 <h3>Configuração WireGuard</h3>
 
                 <label for="wg-public-key">Chave pública do servidor</label>
@@ -427,7 +481,6 @@
                     autocomplete="new-password">
 
                 <div class="field-grid">
-
                     <div>
                         <label for="wg-port">Porta</label>
                         <input id="wg-port" type="number"
@@ -444,7 +497,6 @@
                         <label for="wg-endpoint">Endpoint</label>
                         <input id="wg-endpoint" type="text">
                     </div>
-
                 </div>
             </div>
 
@@ -457,18 +509,14 @@
             </button>
 
             <p id="form-status"></p>
-
         </form>
     </section>
 
     <!-- IMPORTAÇÃO -->
-
     <section class="server-card">
-
         <h3>Importar configuração V2Ray</h3>
 
         <div class="import-box">
-
             <label for="import-data">
                 Cola um link VMess, VLESS ou JSON
             </label>
@@ -486,23 +534,23 @@
                 A importação é feita localmente no navegador.
                 Confirma os campos antes de guardar.
             </p>
-
         </div>
-
     </section>
 
-    <!-- LISTA -->
-
+    <!-- LISTA DE SERVIDORES -->
     <section class="server-card">
-
         <h3>Servidores registados</h3>
 
         <p id="server-count">A carregar...</p>
 
+        <p class="small-note">
+            Os servidores aparecem pela ordem de registo.
+            O estado pode ser alterado pelo administrador.
+        </p>
+
         <div id="server-list">
             A consultar Firestore...
         </div>
-
     </section>
 
     <div class="warning">
@@ -519,9 +567,9 @@
 <script src="../js/navigation.js"></script>
 
 <script>
-function toggleMenu() {
-    document.getElementById("sidebar").classList.toggle("open");
-}
+    function toggleMenu() {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
 </script>
 
 <script type="module">
@@ -622,7 +670,7 @@ function parseVmess(input) {
     setValue("vmess-uuid", data.id || "");
     setValue("vmess-port", data.port || "");
     setValue("vmess-alterid", data.aid ?? "0");
-     setValue("vmess-encryption", data.scy || "auto");
+    setValue("vmess-encryption", data.scy || "auto");
     setValue("vmess-network", data.net || "tcp");
     setValue("vmess-tls", data.tls === "tls" ? "tls" : "none");
     setValue("vmess-sni", data.sni || data.host || "");
@@ -637,7 +685,10 @@ function parseVless(input) {
 
     protocol.value = "VLESS";
 
-    setValue("server-name", decodeURIComponent(url.hash.slice(1)) || "Servidor VLESS");
+    setValue(
+        "server-name",
+        decodeURIComponent(url.hash.slice(1)) || "Servidor VLESS"
+    );
     setValue("server-host", url.hostname);
     setValue("vless-uuid", decodeURIComponent(url.username));
     setValue("vless-port", url.port || "443");
@@ -656,12 +707,15 @@ function parseVless(input) {
 function parseJson(input) {
     const data = JSON.parse(input);
     const outbounds = data.outbounds || [];
+
     const proxy = outbounds.find(item =>
         ["vmess", "vless", "trojan"].includes(item.protocol)
     );
 
     if (!proxy) {
-        throw new Error("Não foi encontrado um outbound VMess, VLESS ou Trojan.");
+        throw new Error(
+            "Não foi encontrado um outbound VMess, VLESS ou Trojan."
+        );
     }
 
     const settings = proxy.settings || {};
@@ -672,7 +726,6 @@ function parseJson(input) {
     protocol.value = type;
 
     setValue("server-name", proxy.tag || type);
-    setValue("server-host", server.address || "");
     setValue("server-host", server.address || "");
 
     if (type === "VMESS") {
@@ -721,7 +774,8 @@ $("import-button").addEventListener("click", function() {
     $("import-status").textContent = "";
 
     if (!input) {
-        $("import-status").textContent = "Cola primeiro uma configuração.";
+        $("import-status").textContent =
+            "Cola primeiro uma configuração.";
         return;
     }
 
@@ -733,7 +787,9 @@ $("import-button").addEventListener("click", function() {
         } else if (input.trim().startsWith("{")) {
             parseJson(input);
         } else {
-            throw new Error("Formato não reconhecido. Usa VMess, VLESS ou JSON.");
+            throw new Error(
+                "Formato não reconhecido. Usa VMess, VLESS ou JSON."
+            );
         }
 
         $("import-status").textContent =
@@ -744,9 +800,7 @@ $("import-button").addEventListener("click", function() {
         $("import-status").textContent =
             "Não foi possível interpretar: " + error.message;
     }
-});
-
-function collectPublicData() {
+});function collectPublicData() {
     const common = {
         name: value("server-name"),
         host: value("server-host"),
@@ -837,6 +891,19 @@ onAuthStateChanged(auth, async user => {
     await loadServers();
 });
 
+/* ORDENAR SERVIDORES */
+
+function sortServers(items) {
+    return [...items].sort((a, b) => {
+        const dateA = a.createdAt?.seconds || 0;
+        const dateB = b.createdAt?.seconds || 0;
+
+        return dateA - dateB;
+    });
+}
+
+/* CARREGAR SERVIDORES */
+
 async function loadServers() {
     list.textContent = "A carregar servidores...";
 
@@ -848,52 +915,170 @@ async function loadServers() {
             ...item.data()
         }));
 
-        count.textContent = "Total de servidores: " + servers.length;
+        servers = sortServers(servers);
+
+        count.textContent =
+            "Total de servidores: " + servers.length;
+
         list.replaceChildren();
 
         if (servers.length === 0) {
-            list.textContent = "Ainda não existem servidores registados.";
+            list.textContent =
+                "Ainda não existem servidores registados.";
             return;
         }
 
-        servers.forEach(server => {
+        servers.forEach((server, index) => {
             const card = document.createElement("div");
             card.className = "server-entry";
 
+            /* Cabeçalho e número */
+
+            const order = document.createElement("div");
+            order.className = "server-order";
+
             const title = document.createElement("h3");
-            title.textContent = server.name || "Servidor";
+            title.textContent = "Servidor " + (index + 1);
+
+            /* Estado atual */
+
+            const isOnline = server.status === "online";
+
+            const state = document.createElement("span");
+            state.className = "server-state " +
+                (isOnline ? "online" : "offline");
+
+            state.textContent = isOnline
+                ? "● Ativo"
+                : "● Desligado";
+
+            order.append(title, state);
+
+            /* Nome e informações */
+
+            const name = document.createElement("p");
+            name.textContent =
+                "Nome: " + (server.name || "Sem nome");
 
             const details = document.createElement("p");
             details.textContent =
-                server.protocol + " | " + server.host + ":" + server.port;
+                (server.protocol || "Sem protocolo") +
+                " | " +
+                (server.host || "Sem endereço") +
+                ":" +
+                (server.port || "—");
+
+            /* Botões de estado */
+
+            const actions = document.createElement("div");
+            actions.className = "server-actions";
+
+            const activate = document.createElement("button");
+            activate.type = "button";
+            activate.className = "state-button activate";
+            activate.textContent = "Marcar Ativo";
+
+            activate.disabled = isOnline;
+
+            activate.addEventListener("click", () => {
+                changeServerStatus(server.id, "online");
+            });
+
+            const deactivate = document.createElement("button");
+            deactivate.type = "button";
+            deactivate.className = "state-button deactivate";
+            deactivate.textContent = "Marcar Desligado";
+
+            deactivate.disabled = !isOnline;
+
+            deactivate.addEventListener("click", () => {
+                changeServerStatus(server.id, "offline");
+            });
+
+            /* Editar */
 
             const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "edit-button";
             edit.textContent = "Editar";
 
-            edit.addEventListener("click", () => editServer(server));
+            edit.addEventListener("click", () => {
+                editServer(server);
+            });
+
+            /* Eliminar */
 
             const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "delete-button";
             remove.textContent = "Eliminar";
 
-            remove.addEventListener("click", () => removeServer(server.id));
+            remove.addEventListener("click", () => {
+                removeServer(server.id);
+            });
 
-            card.append(title, details, edit, remove);
+            actions.append(
+                activate,
+                deactivate,
+                edit,
+                remove
+            );
+
+            card.append(
+                order,
+                name,
+                details,
+                actions
+            );
+
             list.appendChild(card);
+
+            if (index < servers.length - 1) {
+                const separator = document.createElement("hr");
+                separator.style.marginTop = "15px";
+                separator.style.opacity = "0.25";
+                list.appendChild(separator);
+            }
         });
 
     } catch (error) {
         console.error(error);
-        list.textContent = "Erro ao consultar o Firestore. Verifica as regras.";
+        list.textContent =
+            "Erro ao consultar o Firestore. Verifica as regras.";
     }
 }
+
+/* ALTERAR ESTADO */
+
+async function changeServerStatus(id, newStatus) {
+    if (!adminReady) {
+        alert("Sessão do administrador não confirmada.");
+        return;
+    }
+
+    try {
+        await updateDoc(doc(db, "servers", id), {
+            status: newStatus,
+            statusUpdatedAt: serverTimestamp()
+        });
+
+        await loadServers();
+
+    } catch (error) {
+        console.error(error);
+        alert("Não foi possível alterar o estado do servidor.");
+    }
+}
+
+/* EDITAR SERVIDOR */
 
 function editServer(server) {
     $("server-id").value = server.id;
 
     setValue("server-name", server.name);
     setValue("server-host", server.host);
-    protocol.value = server.protocol;
 
+    protocol.value = server.protocol;
     showProtocol();
 
     if (server.protocol === "SSH") {
@@ -947,27 +1132,39 @@ function editServer(server) {
     $("save-button").textContent = "Guardar alterações";
     $("cancel-edit").hidden = false;
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
 }
 
+/* ELIMINAR SERVIDOR */
+
 async function removeServer(id) {
-    if (!confirm("Tens a certeza de que queres eliminar este registo?"))
+    if (!confirm(
+        "Tens a certeza de que queres eliminar este registo?"
+    )) {
         return;
+    }
 
     try {
         await deleteDoc(doc(db, "servers", id));
         await loadServers();
+
     } catch (error) {
         console.error(error);
         alert("Não foi possível eliminar o servidor.");
     }
 }
 
+/* GUARDAR SERVIDOR */
+
 form.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (!adminReady) {
-        status.textContent = "A verificar a sessão do administrador...";
+        status.textContent =
+            "A verificar a sessão do administrador...";
         return;
     }
 
@@ -991,9 +1188,11 @@ form.addEventListener("submit", async event => {
                 ...data,
                 updatedAt: serverTimestamp()
             });
+
         } else {
             await addDoc(collection(db, "servers"), {
                 ...data,
+                status: "offline",
                 createdAt: serverTimestamp()
             });
         }
@@ -1008,13 +1207,15 @@ form.addEventListener("submit", async event => {
         console.error(error);
         status.textContent =
             "Erro ao guardar. Verifica as permissões do Firestore.";
+
     } finally {
         button.disabled = false;
     }
 });
 
 showProtocol();
-    </script>
+
+</script>
 
 </body>
-</html>                           
+</html>
