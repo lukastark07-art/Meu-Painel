@@ -49,25 +49,58 @@
         <div class="server-card">
             <h3>Estado geral da API</h3>
             <p>
-                <span class="status checking">
-                    Aguardando integração
+                <span id="api-status" class="status checking">
+                    A verificar...
                 </span>
             </p>
-            <p>O backend ainda não está ligado ao painel.</p>
+            <p id="api-description">
+                A verificar a comunicação com o backend.
+            </p>
+
+            <button type="button" id="test-api">
+                Testar ligação novamente
+            </button>
+        </div>
+
+        <h3>Informações do backend</h3>
+
+        <div class="server-card">
+            <p><strong>Serviço:</strong> MOB Net VPN API</p>
+            <p><strong>Endereço:</strong></p>
+            <p id="api-address">
+                https://mob-net-vpn-api.luka01stark.workers.dev
+            </p>
+            <p><strong>Estado:</strong> <span id="backend-status">A verificar...</span></p>
+        </div>
+
+        <h3>Autorização do administrador</h3>
+
+        <div class="server-card">
+            <p><strong>Firebase Authentication:</strong>
+                <span id="firebase-status">A verificar...</span>
+            </p>
+
+            <p><strong>Cloudflare:</strong>
+                <span id="admin-status">A verificar...</span>
+            </p>
+
+            <p id="admin-message">
+                A verificar as permissões da conta.
+            </p>
         </div>
 
         <h3>Integrações</h3>
 
         <div class="server-card">
-            <h3>Aplicação Android</h3>
-            <p>Comunicação entre a aplicação MOB Net VPN e o backend.</p>
-            <span class="status checking">Pendente</span>
+            <h3>Base de dados Firebase</h3>
+            <p>Armazenamento e gestão de dados do painel.</p>
+            <span class="status checking">Configurada</span>
         </div>
 
         <div class="server-card">
-            <h3>Base de dados</h3>
-            <p>Gestão de servidores, dispositivos, KEYs e configurações.</p>
-            <span class="status checking">Pendente</span>
+            <h3>Aplicação Android</h3>
+            <p>Comunicação entre a aplicação MOB Net VPN e o backend.</p>
+            <span class="status checking">Integração pendente</span>
         </div>
 
         <div class="server-card">
@@ -76,43 +109,15 @@
             <span class="status checking">Pendente</span>
         </div>
 
-        <h3>Endereço do backend</h3>
+        <h3>Segurança</h3>
 
         <div class="server-card">
-            <label for="api-url">URL do backend</label>
-            <input
-                type="url"
-                id="api-url"
-                placeholder="https://api.exemplo.com"
-            >
-
-            <p>
-                Este campo é apenas uma preparação visual.
-                O endereço ainda não será guardado.
-            </p>
-
-            <button type="button" onclick="prepareApi()">
-                Preparar configuração
-            </button>
-
-            <p id="api-message"></p>
+            <p>As credenciais privadas devem permanecer no backend.</p>
+            <p>A autorização administrativa é verificada no servidor.</p>
+            <p>As comunicações utilizam HTTPS.</p>
         </div>
 
-        <h3>Segurança da API</h3>
-
-        <div class="server-card">
-            <p>As chaves secretas devem permanecer no backend.</p>
-            <p>As permissões de acesso devem ser verificadas no servidor.</p>
-            <p>As comunicações devem utilizar HTTPS.</p>
-        </div>
-
-        <div class="warning">
-            <p>
-                A API só será considerada funcional depois da criação
-                do backend, das regras de autorização e da ligação
-                com a aplicação Android.
-            </p>
-        </div>
+        <p id="last-check">Última verificação: ainda não realizada.</p>
 
     </main>
 
@@ -122,31 +127,95 @@
         function toggleMenu() {
             document.getElementById("sidebar").classList.toggle("open");
         }
+    </script>
 
-        function prepareApi() {
-            const url = document.getElementById("api-url").value.trim();
-            const message = document.getElementById("api-message");
+    <script type="module">
+        import {
+            auth,
+            checkBackend,
+            checkBackendAdmin
+        } from "../js/firebase.js";
 
-            if (!url) {
-                message.textContent = "Introduz o endereço do backend.";
+        const apiStatus = document.getElementById("api-status");
+        const apiDescription = document.getElementById("api-description");
+        const backendStatus = document.getElementById("backend-status");
+        const firebaseStatus = document.getElementById("firebase-status");
+        const adminStatus = document.getElementById("admin-status");
+        const adminMessage = document.getElementById("admin-message");
+        const lastCheck = document.getElementById("last-check");
+
+        function setStatus(element, text, color) {
+            element.textContent = text;
+            element.style.color = color;
+        }
+
+        async function testApi() {
+            apiStatus.textContent = "A verificar...";
+            apiDescription.textContent = "A contactar o Cloudflare...";
+            backendStatus.textContent = "A verificar...";
+            adminStatus.textContent = "A verificar...";
+            firebaseStatus.textContent = "A verificar...";
+
+            try {
+                const result = await checkBackend();
+
+                if (result.status !== "online") {
+                    throw new Error("O backend não confirmou o estado online.");
+                }
+
+                setStatus(apiStatus, "ONLINE", "#00d66b");
+                setStatus(backendStatus, "ONLINE", "#00d66b");
+
+                apiDescription.textContent =
+                    "O backend MOB Net VPN está a responder corretamente.";
+
+            } catch (error) {
+                setStatus(apiStatus, "OFFLINE", "#ff3333");
+                setStatus(backendStatus, "ERRO", "#ff3333");
+                apiDescription.textContent = error.message;
+
+                setStatus(firebaseStatus, "Não verificado", "#999");
+                setStatus(adminStatus, "Não verificado", "#999");
+
+                lastCheck.textContent =
+                    "Última verificação: " + new Date().toLocaleString();
+
                 return;
             }
 
-            try {
-                const parsedUrl = new URL(url);
+            if (auth.currentUser) {
+                setStatus(firebaseStatus, "AUTENTICADO", "#00d66b");
 
-                if (parsedUrl.protocol !== "https:") {
-                    message.textContent =
-                        "Utiliza um endereço HTTPS para proteger a comunicação.";
-                    return;
+                try {
+                    const admin = await checkBackendAdmin();
+
+                    if (admin.authorized && admin.role === "admin") {
+                        setStatus(adminStatus, "AUTORIZADO", "#00d66b");
+                        adminMessage.textContent =
+                            "A conta tem autorização de administrador.";
+                    } else {
+                        throw new Error("Administrador não confirmado.");
+                    }
+
+                } catch (error) {
+                    setStatus(adminStatus, "NÃO AUTORIZADO", "#ff3333");
+                    adminMessage.textContent = error.message;
                 }
 
-                message.textContent =
-                    "Endereço válido. A ligação será implementada na integração do backend.";
-            } catch (error) {
-                message.textContent = "Introduz um endereço válido.";
+            } else {
+                setStatus(firebaseStatus, "SEM SESSÃO", "#ff3333");
+                setStatus(adminStatus, "NÃO VERIFICADO", "#999");
+                adminMessage.textContent =
+                    "Não existe uma sessão Firebase ativa.";
             }
+
+            lastCheck.textContent =
+                "Última verificação: " + new Date().toLocaleString();
         }
+
+        document.getElementById("test-api").addEventListener("click", testApi);
+
+        testApi();
     </script>
 
 </body>
