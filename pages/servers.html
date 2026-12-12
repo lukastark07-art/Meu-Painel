@@ -622,4 +622,399 @@ function parseVmess(input) {
     setValue("vmess-uuid", data.id || "");
     setValue("vmess-port", data.port || "");
     setValue("vmess-alterid", data.aid ?? "0");
-                                
+     setValue("vmess-encryption", data.scy || "auto");
+    setValue("vmess-network", data.net || "tcp");
+    setValue("vmess-tls", data.tls === "tls" ? "tls" : "none");
+    setValue("vmess-sni", data.sni || data.host || "");
+    setValue("vmess-host", data.host || "");
+    setValue("vmess-path", data.path || "");
+
+    showProtocol();
+}
+
+function parseVless(input) {
+    const url = new URL(input);
+
+    protocol.value = "VLESS";
+
+    setValue("server-name", decodeURIComponent(url.hash.slice(1)) || "Servidor VLESS");
+    setValue("server-host", url.hostname);
+    setValue("vless-uuid", decodeURIComponent(url.username));
+    setValue("vless-port", url.port || "443");
+
+    const params = url.searchParams;
+
+    setValue("vless-network", params.get("type") || "tcp");
+    setValue("vless-security", params.get("security") || "none");
+    setValue("vless-sni", params.get("sni") || "");
+    setValue("vless-host", params.get("host") || "");
+    setValue("vless-path", params.get("path") || "");
+
+    showProtocol();
+}
+
+function parseJson(input) {
+    const data = JSON.parse(input);
+    const outbounds = data.outbounds || [];
+    const proxy = outbounds.find(item =>
+        ["vmess", "vless", "trojan"].includes(item.protocol)
+    );
+
+    if (!proxy) {
+        throw new Error("Não foi encontrado um outbound VMess, VLESS ou Trojan.");
+    }
+
+    const settings = proxy.settings || {};
+    const server = settings.vnext?.[0] || settings.servers?.[0] || {};
+    const user = server.users?.[0] || {};
+
+    const type = proxy.protocol.toUpperCase();
+    protocol.value = type;
+
+    setValue("server-name", proxy.tag || type);
+    setValue("server-host", server.address || "");
+    setValue("server-host", server.address || "");
+
+    if (type === "VMESS") {
+        setValue("vmess-uuid", user.id || "");
+        setValue("vmess-port", server.port || "");
+        setValue("vmess-alterid", user.alterId ?? "0");
+    }
+
+    if (type === "VLESS") {
+        setValue("vless-uuid", user.id || "");
+        setValue("vless-port", server.port || "");
+    }
+
+    if (type === "TROJAN") {
+        setValue("trojan-password", user.password || "");
+        setValue("trojan-port", server.port || "");
+    }
+
+    const stream = proxy.streamSettings || {};
+    const network = stream.network || "tcp";
+    const security = stream.security || "none";
+    const tls = stream.tlsSettings || {};
+
+    if (type === "VMESS") {
+        setValue("vmess-network", network);
+        setValue("vmess-tls", security === "tls" ? "tls" : "none");
+        setValue("vmess-sni", tls.serverName || "");
+        setValue("vmess-host", stream.wsSettings?.headers?.Host || "");
+        setValue("vmess-path", stream.wsSettings?.path || "");
+    }
+
+    if (type === "VLESS") {
+        setValue("vless-network", network);
+        setValue("vless-security", security);
+        setValue("vless-sni", tls.serverName || "");
+        setValue("vless-host", stream.wsSettings?.headers?.Host || "");
+        setValue("vless-path", stream.wsSettings?.path || "");
+    }
+
+    showProtocol();
+}
+
+$("import-button").addEventListener("click", function() {
+    const input = value("import-data");
+
+    $("import-status").textContent = "";
+
+    if (!input) {
+        $("import-status").textContent = "Cola primeiro uma configuração.";
+        return;
+    }
+
+    try {
+        if (input.startsWith("vmess://")) {
+            parseVmess(input);
+        } else if (input.startsWith("vless://")) {
+            parseVless(input);
+        } else if (input.trim().startsWith("{")) {
+            parseJson(input);
+        } else {
+            throw new Error("Formato não reconhecido. Usa VMess, VLESS ou JSON.");
+        }
+
+        $("import-status").textContent =
+            "Configuração interpretada. Confirma os campos preenchidos.";
+
+    } catch (error) {
+        console.error(error);
+        $("import-status").textContent =
+            "Não foi possível interpretar: " + error.message;
+    }
+});
+
+function collectPublicData() {
+    const common = {
+        name: value("server-name"),
+        host: value("server-host"),
+        protocol: protocol.value
+    };
+
+    if (protocol.value === "SSH") {
+        return {
+            ...common,
+            port: Number(value("ssh-port")),
+            sni: value("ssh-sni"),
+            payload: value("ssh-payload")
+        };
+    }
+
+    if (protocol.value === "VMESS") {
+        return {
+            ...common,
+            port: Number(value("vmess-port")),
+            alterId: Number(value("vmess-alterid") || 0),
+            encryption: value("vmess-encryption"),
+            network: value("vmess-network"),
+            tls: value("vmess-tls"),
+            sni: value("vmess-sni"),
+            transportHost: value("vmess-host"),
+            path: value("vmess-path"),
+            payload: value("vmess-payload")
+        };
+    }
+
+    if (protocol.value === "VLESS") {
+        return {
+            ...common,
+            port: Number(value("vless-port")),
+            network: value("vless-network"),
+            security: value("vless-security"),
+            sni: value("vless-sni"),
+            transportHost: value("vless-host"),
+            path: value("vless-path"),
+            payload: value("vless-payload")
+        };
+    }
+
+    if (protocol.value === "TROJAN") {
+        return {
+            ...common,
+            port: Number(value("trojan-port")),
+            network: value("trojan-network"),
+            sni: value("trojan-sni"),
+            transportHost: value("trojan-host"),
+            path: value("trojan-path")
+        };
+    }
+
+    if (protocol.value === "OPENVPN") {
+        return {
+            ...common,
+            port: Number(value("openvpn-port")),
+            transport: value("openvpn-transport")
+        };
+    }
+
+    if (protocol.value === "WIREGUARD") {
+        return {
+            ...common,
+            port: Number(value("wg-port")),
+            publicKey: value("wg-public-key"),
+            address: value("wg-address"),
+            endpoint: value("wg-endpoint")
+        };
+    }
+
+    return common;
+}
+
+function validData(data) {
+    return data.name &&
+        data.host &&
+        Number.isInteger(data.port) &&
+        data.port >= 1 &&
+        data.port <= 65535;
+}
+
+onAuthStateChanged(auth, async user => {
+    if (!user) return;
+
+    adminReady = true;
+    await loadServers();
+});
+
+async function loadServers() {
+    list.textContent = "A carregar servidores...";
+
+    try {
+        const result = await getDocs(collection(db, "servers"));
+
+        servers = result.docs.map(item => ({
+            id: item.id,
+            ...item.data()
+        }));
+
+        count.textContent = "Total de servidores: " + servers.length;
+        list.replaceChildren();
+
+        if (servers.length === 0) {
+            list.textContent = "Ainda não existem servidores registados.";
+            return;
+        }
+
+        servers.forEach(server => {
+            const card = document.createElement("div");
+            card.className = "server-entry";
+
+            const title = document.createElement("h3");
+            title.textContent = server.name || "Servidor";
+
+            const details = document.createElement("p");
+            details.textContent =
+                server.protocol + " | " + server.host + ":" + server.port;
+
+            const edit = document.createElement("button");
+            edit.textContent = "Editar";
+
+            edit.addEventListener("click", () => editServer(server));
+
+            const remove = document.createElement("button");
+            remove.textContent = "Eliminar";
+
+            remove.addEventListener("click", () => removeServer(server.id));
+
+            card.append(title, details, edit, remove);
+            list.appendChild(card);
+        });
+
+    } catch (error) {
+        console.error(error);
+        list.textContent = "Erro ao consultar o Firestore. Verifica as regras.";
+    }
+}
+
+function editServer(server) {
+    $("server-id").value = server.id;
+
+    setValue("server-name", server.name);
+    setValue("server-host", server.host);
+    protocol.value = server.protocol;
+
+    showProtocol();
+
+    if (server.protocol === "SSH") {
+        setValue("ssh-port", server.port);
+        setValue("ssh-sni", server.sni);
+        setValue("ssh-payload", server.payload);
+    }
+
+    if (server.protocol === "VMESS") {
+        setValue("vmess-port", server.port);
+        setValue("vmess-alterid", server.alterId);
+        setValue("vmess-encryption", server.encryption);
+        setValue("vmess-network", server.network);
+        setValue("vmess-tls", server.tls);
+        setValue("vmess-sni", server.sni);
+        setValue("vmess-host", server.transportHost);
+        setValue("vmess-path", server.path);
+        setValue("vmess-payload", server.payload);
+    }
+
+    if (server.protocol === "VLESS") {
+        setValue("vless-port", server.port);
+        setValue("vless-network", server.network);
+        setValue("vless-security", server.security);
+        setValue("vless-sni", server.sni);
+        setValue("vless-host", server.transportHost);
+        setValue("vless-path", server.path);
+        setValue("vless-payload", server.payload);
+    }
+
+    if (server.protocol === "TROJAN") {
+        setValue("trojan-port", server.port);
+        setValue("trojan-network", server.network);
+        setValue("trojan-sni", server.sni);
+        setValue("trojan-host", server.transportHost);
+        setValue("trojan-path", server.path);
+    }
+
+    if (server.protocol === "OPENVPN") {
+        setValue("openvpn-port", server.port);
+        setValue("openvpn-transport", server.transport);
+    }
+
+    if (server.protocol === "WIREGUARD") {
+        setValue("wg-port", server.port);
+        setValue("wg-public-key", server.publicKey);
+        setValue("wg-address", server.address);
+        setValue("wg-endpoint", server.endpoint);
+    }
+
+    $("save-button").textContent = "Guardar alterações";
+    $("cancel-edit").hidden = false;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function removeServer(id) {
+    if (!confirm("Tens a certeza de que queres eliminar este registo?"))
+        return;
+
+    try {
+        await deleteDoc(doc(db, "servers", id));
+        await loadServers();
+    } catch (error) {
+        console.error(error);
+        alert("Não foi possível eliminar o servidor.");
+    }
+}
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!adminReady) {
+        status.textContent = "A verificar a sessão do administrador...";
+        return;
+    }
+
+    const data = collectPublicData();
+
+    if (!validData(data)) {
+        status.textContent =
+            "Preenche o nome, endereço e uma porta válida.";
+        return;
+    }
+
+    const id = $("server-id").value;
+    const button = $("save-button");
+
+    button.disabled = true;
+    status.textContent = "A guardar informações...";
+
+    try {
+        if (id) {
+            await updateDoc(doc(db, "servers", id), {
+                ...data,
+                updatedAt: serverTimestamp()
+            });
+        } else {
+            await addDoc(collection(db, "servers"), {
+                ...data,
+                createdAt: serverTimestamp()
+            });
+        }
+
+        status.textContent =
+            "Informações do servidor guardadas com sucesso.";
+
+        clearForm();
+        await loadServers();
+
+    } catch (error) {
+        console.error(error);
+        status.textContent =
+            "Erro ao guardar. Verifica as permissões do Firestore.";
+    } finally {
+        button.disabled = false;
+    }
+});
+
+showProtocol();
+    </script>
+
+</body>
+</html>                           
