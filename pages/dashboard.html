@@ -3,101 +3,434 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+    <title>Painel - MOB Net VPN</title>
 
-    <title>MOB Net VPN - Painel</title>
-
-    <link rel="stylesheet" href="../css/style.css">
-
-    <!-- Proteção Firebase -->
     <script type="module" src="../js/guard.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #080d19;
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+
+        header {
+            min-height: 65px;
+            padding: 14px 18px;
+            background: #101827;
+            border-bottom: 1px solid #263449;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .logo span {
+            color: #ef3340;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .header-actions button {
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: white;
+            background: #263449;
+            cursor: pointer;
+        }
+
+        .header-actions .logout {
+            background: #c92735;
+        }
+
+        main {
+            width: 100%;
+            max-width: 1150px;
+            margin: auto;
+            padding: 22px 16px 40px;
+        }
+
+        .welcome {
+            padding: 24px 20px;
+            border-radius: 15px;
+            background: linear-gradient(120deg, #142b50, #101827 75%);
+            border: 1px solid #28466e;
+            margin-bottom: 18px;
+        }
+
+        .welcome h1 {
+            font-size: 25px;
+            margin-bottom: 9px;
+            color: #ffffff;
+        }
+
+        .welcome h1 span {
+            color: #ef4752;
+        }
+
+        .welcome p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .assistant {
+            background: #101827;
+            border: 1px solid #263449;
+            border-radius: 15px;
+            padding: 18px;
+            margin-bottom: 28px;
+        }
+
+        .assistant-top {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 14px;
+        }
+
+        .assistant-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            background: #17376a;
+            font-size: 25px;
+        }
+
+        .assistant h2 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .assistant small {
+            color: #60a5fa;
+        }
+
+        .assistant p {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .assistant-notice {
+            margin-top: 13px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #1c293b;
+            color: #aebed2;
+            font-size: 12px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 16px;
+            color: #ffffff;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .dashboard-card {
+            display: block;
+            text-decoration: none;
+            color: #ffffff;
+            background: #101827;
+            border: 1px solid #263449;
+            border-radius: 13px;
+            padding: 18px 14px;
+            min-height: 115px;
+            transition: 0.2s;
+        }
+
+        .dashboard-card:active {
+            transform: scale(0.98);
+            background: #17243a;
+        }
+
+        .card-icon {
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-card h3 {
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .dashboard-card p {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.4;
+        }        .dashboard-card.settings {
+            border-color: #315b91;
+            background: linear-gradient(145deg, #142b50, #101827);
+        }
+
+        .dashboard-card.settings .card-icon {
+            color: #60a5fa;
+        }
+
+        .dashboard-card.servers .card-icon {
+            color: #38bdf8;
+        }
+
+        .dashboard-card.users .card-icon {
+            color: #a78bfa;
+        }
+
+        .dashboard-card.keys .card-icon {
+            color: #facc15;
+        }
+
+        .dashboard-card.stats .card-icon {
+            color: #34d399;
+        }
+
+        .dashboard-card.messages .card-icon {
+            color: #fb923c;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            padding: 25px 10px;
+        }
+
+        @media (min-width: 650px) {
+            main {
+                padding: 30px 24px 50px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 17px;
+            }
+
+            .welcome {
+                padding: 30px;
+            }
+
+            .welcome h1 {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .logo {
+                font-size: 18px;
+            }
+
+            .header-actions button {
+                padding: 8px;
+                font-size: 12px;
+            }
+
+            .welcome h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <header class="top-header">
-        <button id="menu-toggle" onclick="toggleMenu()">☰</button>
-        <h2>MOB <span>Net</span> VPN</h2>
-        <button onclick="logout()">Sair</button>
-    </header>
+<header>
+    <div class="logo">MOB <span>NET</span> VPN</div>
 
-    <aside id="sidebar" class="sidebar">
+    <div class="header-actions">
+        <button type="button" id="themeButton">☀️</button>
+        <button type="button" class="logout" id="logoutButton">
+            Sair
+        </button>
+    </div>
+</header>
 
-        <h2>MOB <span>Net</span></h2>
+<main>
 
-        <p class="menu-title">INÍCIO</p>
-        <button class="active" onclick="openPage('dashboard.html')">⌂ Painel</button>
+    <!-- SAUDAÇÃO DO ADMINISTRADOR -->
+    <section class="welcome">
+        <h1>BEM-VINDO, <span>Admin Luka!</span></h1>
+        <p>Bem-vindo ao painel MOB NET VPN.</p>
+    </section>
 
-        <p class="menu-title">GESTÃO</p>
-        <button onclick="openPage('servers.html')">▣ Servidores</button>
-        <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
-        <button onclick="openPage('protocols.html')">▤ Protocolos e túneis</button>
-        <button onclick="openPage('devices.html')">▣ Dispositivos</button>
-        <button onclick="openPage('api.html')">‹/› API</button>
+    <!-- TSUNAMI AI -->
+    <section class="assistant">
+        <div class="assistant-top">
+            <div class="assistant-icon">🤖</div>
 
-        <p class="menu-title">RECURSOS</p>
-        <button onclick="openPage('keys.html')">🔑 Códigos KEY</button>
-        <button onclick="openPage('updates.html')">▤ Atualizações</button>
-        <button onclick="openPage('messages.html')">✉ Mensagens</button>
-        <button onclick="openPage('traffic.html')">▥ Tráfego e estatísticas</button>
+            <div>
+                <h2>Tsunami AI</h2>
+                <small>Assistente do MOB Net VPN</small>
+            </div>
+        </div>
 
-        <p class="menu-title">INTELIGÊNCIA ARTIFICIAL</p>
-        <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
-
-        <p class="menu-title">CONTA</p>
-        <button onclick="openPage('profile.html')">♙ Meu perfil</button>
-        <button onclick="logout()">⇥ Sair</button>
-
-    </aside>
-
-    <main class="page">
-
-        <h2 class="page-title">Painel de controlo</h2>
-
-        <p class="page-description">
-            Bem-vindo ao painel administrativo MOB Net VPN.
+        <p>
+            Olá, Admin Luka! Sou a Tsunami AI, assistente do MOB Net VPN.
+            Estou aqui para ajudar na análise e gestão do painel.
         </p>
 
-        <div class="stats-grid">
+        <div class="assistant-notice">
+            A integração inteligente da Tsunami AI será configurada
+            posteriormente. As respostas automáticas ainda não estão ativadas.
+        </div>
+    </section>
 
-            <div class="stat-card">
-                <h3>Total de servidores</h3>
-                <strong class="number">0</strong>
-            </div>
+    <!-- PAINEL DE ADMINISTRAÇÃO -->
+    <section>
+        <h2 class="section-title">Painel de Administração</h2>
 
-            <div class="stat-card">
-                <h3>Servidores online</h3>
-                <strong class="number online">0</strong>
-            </div>
+        <div class="dashboard-grid">
 
-            <div class="stat-card">
-                <h3>Servidores offline</h3>
-                <strong class="number offline">0</strong>
-            </div>
+            <a href="servers.html"
+               class="dashboard-card servers">
+                <div class="card-icon">🖥️</div>
+                <h3>Servidores</h3>
+                <p>Adicionar, editar e gerir os servidores VPN.</p>
+            </a>
 
-            <div class="stat-card">
-                <h3>Dispositivos ligados</h3>
-                <strong class="number">0</strong>
-            </div>
+            <a href="users.html"
+               class="dashboard-card users">
+                <div class="card-icon">👥</div>
+                <h3>Utilizadores</h3>
+                <p>Gerir os utilizadores e os seus acessos.</p>
+            </a>
+
+            <a href="keys.html"
+               class="dashboard-card keys">
+                <div class="card-icon">🔑</div>
+                <h3>KEYs</h3>
+                <p>Criar, gerir e controlar códigos de acesso.</p>
+            </a>
+
+            <a href="statistics.html"
+               class="dashboard-card stats">
+                <div class="card-icon">📊</div>
+                <h3>Estatísticas</h3>
+                <p>Consultar dados e relatórios do sistema.</p>
+            </a>
+
+            <a href="messages.html"
+               class="dashboard-card messages">
+                <div class="card-icon">💬</div>
+                <h3>Mensagens</h3>
+                <p>Gerir avisos e comunicados da aplicação.</p>
+            </a>
+
+            <a href="settings.html"
+               class="dashboard-card settings">
+                <div class="card-icon">⚙️</div>
+                <h3>Ajustes</h3>
+                <p>Configurar os parâmetros técnicos dos servidores.</p>
+            </a>
 
         </div>
+    </section>    <footer>
+        MOB Net VPN © 2026
+        <br>
+        Painel de Administração
+    </footer>
 
-        <div class="card">
-            <h3>Estado do painel</h3>
+</main>
 
-            <p class="warning">
-                Aguardando ligação ao servidor de administração.
-            </p>
-        </div>
+<script type="module">
+    import { auth } from "../js/firebase.js";
+    import { signOut } from
+        "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
-    </main>
+    // Terminar sessão
+    const logoutButton = document.getElementById("logoutButton");
 
-    <script src="../js/navigation.js"></script>
-
-    <script>
-        function toggleMenu() {
-            document.getElementById("sidebar").classList.toggle("open");
+    logoutButton.addEventListener("click", async () => {
+        try {
+            await signOut(auth);
+            window.location.href = "../index.html";
+        } catch (error) {
+            alert("Não foi possível terminar a sessão.");
+            console.error(error);
         }
-    </script>
+    });
+
+    // Alternar entre tema escuro e claro
+    const themeButton = document.getElementById("themeButton");
+
+    const lightStyles = document.createElement("style");
+
+    lightStyles.textContent = `
+        body.light-mode {
+            background: #f1f5f9;
+            color: #172033;
+        }
+
+        body.light-mode header,
+        body.light-mode .assistant,
+        body.light-mode .dashboard-card {
+            background: #ffffff;
+            color: #172033;
+            border-color: #dbe3ee;
+        }
+
+        body.light-mode .section-title,
+        body.light-mode .assistant h2,
+        body.light-mode .dashboard-card h3 {
+            color: #172033;
+        }
+
+        body.light-mode .assistant p,
+        body.light-mode .dashboard-card p {
+            color: #526174;
+        }
+
+        body.light-mode .assistant-notice {
+            background: #edf2f8;
+            color: #526174;
+        }
+
+        body.light-mode .dashboard-card.settings {
+            background: #e5efff;
+            border-color: #9bbce9;
+        }
+
+        body.light-mode .logo {
+            color: #172033;
+        }
+    `;
+
+    document.head.appendChild(lightStyles);
+
+    themeButton.addEventListener("click", () => {
+        document.body.classList.toggle("light-mode");
+
+        themeButton.textContent =
+            document.body.classList.contains("light-mode")
+                ? "🌙"
+                : "☀️";
+    });
+</script>
 
 </body>
 </html>
