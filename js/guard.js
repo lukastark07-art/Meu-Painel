@@ -7,23 +7,30 @@ import {
 
 document.documentElement.style.visibility = "hidden";
 
+let verificationStarted = false;
+
 onAuthStateChanged(auth, async function(user) {
+    if (verificationStarted) return;
+    verificationStarted = true;
+
     if (!user) {
         window.location.replace("../index.html");
         return;
     }
 
     try {
-        // Confirmar autorização no backend
         await checkBackendAdmin();
 
-        // Só mostrar o painel se for administrador
         document.documentElement.style.visibility = "visible";
 
     } catch (error) {
         console.error("Falha na autorização:", error);
 
-        await signOut(auth);
+        try {
+            await signOut(auth);
+        } catch (signOutError) {
+            console.error("Erro ao terminar sessão:", signOutError);
+        }
 
         window.location.replace("../index.html");
     }
