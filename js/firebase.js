@@ -25,6 +25,9 @@ export const db = getFirestore(app);
 export const API_BASE_URL =
     "https://mob-net-vpn-api.luka01stark.workers.dev";
 
+const ADMIN_CACHE_DURATION = 20000;
+const ADMIN_CACHE_PREFIX = "mobnet_admin_verified_";
+
 // Verificar o estado do backend
 export async function checkBackend() {
     const result = await fetch(`${API_BASE_URL}/health`);
@@ -44,6 +47,27 @@ export async function checkBackendAdmin() {
         throw new Error("Sessão não encontrada.");
     }
 
+    const cacheKey = ADMIN_CACHE_PREFIX + user.uid;
+
+    // Cache curto apenas para evitar verificações
+    // repetidas durante a navegação.
+    try {
+        const cached = sessionStorage.getItem(cacheKey);
+
+        if (cached) {
+            const data = JSON.parse(cached);
+
+            if (
+                data.uid === user.uid &&
+                Date.now() < data.expiresAt
+            ) {
+                return { authorized: true, cached: true };
+            }
+        }
+    } catch (error) {
+        sessionStorage.removeItem(cacheKey);
+    }
+
     const token = await user.getIdToken();
 
     const result = await fetch(`${API_BASE_URL}/admin/check`, {
@@ -55,10 +79,26 @@ export async function checkBackendAdmin() {
         body: JSON.stringify({})
     });
 
-    const data = await result.json();
+    let data;
+
+    try {
+        data = await result.json();
+    } catch {
+        throw new Error("Resposta inválida do servidor.");
+    }
 
     if (!result.ok) {
+        sessionStorage.removeItem(cacheKey);
         throw new Error(data.error || "Administrador não autorizado.");
+    }
+
+    try {
+        sessionStorage.setItem(cacheKey, JSON.stringify({
+            uid: user.uid,
+            expiresAt: Date.now() + ADMIN_CACHE_DURATION
+        }));
+    } catch (error) {
+        console.warn("Não foi possível guardar a autorização temporária.");
     }
 
     return data;
