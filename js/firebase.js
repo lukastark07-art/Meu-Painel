@@ -49,8 +49,7 @@ export async function checkBackendAdmin() {
 
     const cacheKey = ADMIN_CACHE_PREFIX + user.uid;
 
-    // Cache curto apenas para evitar verificações
-    // repetidas durante a navegação.
+    // Cache curto para evitar verificações repetidas.
     try {
         const cached = sessionStorage.getItem(cacheKey);
 
@@ -61,7 +60,10 @@ export async function checkBackendAdmin() {
                 data.uid === user.uid &&
                 Date.now() < data.expiresAt
             ) {
-                return { authorized: true, cached: true };
+                return {
+                    authorized: true,
+                    cached: true
+                };
             }
         }
     } catch (error) {
@@ -89,7 +91,12 @@ export async function checkBackendAdmin() {
 
     if (!result.ok) {
         sessionStorage.removeItem(cacheKey);
-        throw new Error(data.error || "Administrador não autorizado.");
+
+        throw new Error(
+            data.message ||
+            data.error ||
+            "Administrador não autorizado."
+        );
     }
 
     try {
@@ -98,7 +105,9 @@ export async function checkBackendAdmin() {
             expiresAt: Date.now() + ADMIN_CACHE_DURATION
         }));
     } catch (error) {
-        console.warn("Não foi possível guardar a autorização temporária.");
+        console.warn(
+            "Não foi possível guardar a autorização temporária."
+        );
     }
 
     return data;
