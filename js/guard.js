@@ -1,7 +1,8 @@
 import { auth, checkBackendAdmin } from "./firebase.js";
 
 import {
-    onAuthStateChanged
+    onAuthStateChanged,
+    signOut
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 document.documentElement.style.visibility = "hidden";
@@ -18,21 +19,19 @@ onAuthStateChanged(auth, async function(user) {
     }
 
     try {
-        const result = await checkBackendAdmin();
-
-        console.log("Verificação do administrador:", result);
+        await checkBackendAdmin();
 
         document.documentElement.style.visibility = "visible";
 
     } catch (error) {
         console.error("Falha na autorização:", error);
 
-        alert(
-            "ERRO NA VERIFICAÇÃO DO ADMINISTRADOR:\n\n" +
-            (error.message || "Erro desconhecido.")
-        );
+        try {
+            await signOut(auth);
+        } catch (signOutError) {
+            console.error("Erro ao terminar sessão:", signOutError);
+        }
 
-        // Não termina a sessão Firebase.
         window.location.replace("../index.html");
     }
 });
