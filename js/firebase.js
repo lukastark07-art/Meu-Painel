@@ -23,7 +23,7 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 
 export const API_BASE_URL =
-    "https://mob-net-vpn-api.luka01stark.workers.dev";
+    "https://mob-net-vpn.luka01.workers.dev";
 
 const ADMIN_CACHE_DURATION = 20000;
 const ADMIN_CACHE_PREFIX = "mobnet_admin_verified_";
