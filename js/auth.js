@@ -1,4 +1,4 @@
-import { auth } from "./firebase.js";
+import { auth, enviarVerificacaoSeNecessario } from "./firebase.js";
 
 import {
     signInWithEmailAndPassword,
@@ -19,6 +19,16 @@ if (loginForm) {
 
         try {
             await signInWithEmailAndPassword(auth, email, password);
+
+            // Envia o email de verificação se a conta ainda não estiver verificada
+            const emailEnviado = await enviarVerificacaoSeNecessario();
+
+            if (emailEnviado) {
+                loginMessage.textContent =
+                    "Enviámos um email de verificação. Abre o link e depois entra outra vez.";
+                await auth.signOut();
+                return;
+            }
 
             loginMessage.textContent = "Login realizado com sucesso!";
 
