@@ -1,7 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 
 import {
-    getAuth
+    getAuth,
+    sendEmailVerification
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 import {
@@ -37,6 +38,25 @@ export async function checkBackend() {
     }
 
     return await result.json();
+}
+
+// Enviar o email de verificação se a conta ainda não estiver verificada
+export async function enviarVerificacaoSeNecessario() {
+    const user = auth.currentUser;
+
+    if (!user) {
+        throw new Error("Sessão não encontrada.");
+    }
+
+    // Atualiza os dados da conta, porque o emailVerified pode estar desatualizado
+    await user.reload();
+
+    if (!user.emailVerified) {
+        await sendEmailVerification(user);
+        return true;
+    }
+
+    return false;
 }
 
 // Verificar autorização do administrador
