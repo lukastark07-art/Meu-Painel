@@ -1,0 +1,326 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// Cole aqui a configuração do projeto mob-net-vpn-panel (Firebase Console)
+const firebaseConfig = { /* apiKey, authDomain, projectId, ... */ };
+const db = getFirestore(initializeApp(firebaseConfig));
+
+// Edite esta lista para mudar os protocolos disponíveis
+const PROTOCOLOS = ["SSH", "SSL/TLS", "V2Ray", "Trojan", "SSL", "UDP", "WireGuard"];
+
+// Campos gerados automaticamente por protocolo
+const AUTO = {
+  V2Ray: { usuario: true, senha: true },
+  Trojan: { senha: true }
+};
+
+// Campos extra visíveis por protocolo
+const CAMPOS = {
+  SSH:       { payload: true },
+  "SSL/TLS": { sni: true, payload: true },
+  SSL:       { sni: true, payload: true },
+  V2Ray:     { sni: true },
+  Trojan:    { sni: true },
+  UDP:       {},
+  WireGuard: {}
+};
+
+const $ = id => document.getElementById(id);
+const mostrarErro = msg => { $("erro").textContent = msg; };
+let editandoId = null;
+
+/* ---------- Geração automática ---------- */
+const ALFANUMERICO = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+function aleatorio(tamanho, alfabeto = ALFANUMERICO) {
+  const bytes = crypto.getRandomValues(new Uint8Array(tamanho));
+  return Array.from(bytes, b => alfabeto[b % alfabeto.length]).join("");
+}
+const GERADORES = {
+  usuario: () => "usuario-" + aleatorio(6, "abcdefghijklmnopqrstuvwxyz0123456789"),
+  senha: () => aleatorio(14),
+  uuid: () => crypto.randomUUID()
+};
+
+/* ---------- Protocolos ---------- */
+PROTOCOLOS.forEach(p => {
+  const label = document.createElement("label");
+  label.className = "opcao";
+  const input = document.createElement("input");
+  input.type = "radio";
+  input.name = "protocolo";
+  input.value = p;
+  input.required = true;
+  input.addEventListener("change", atualizarProtocolo);
+  label.append(input, document.createTextNode(p));
+  $("protocolos").append(label);
+});
+
+const protocoloEscolhido = () =>
+  document.querySelector('input[name="protocolo"]:checked')?.value || "";
+
+function atualizarProtocolo() {
+  const p = protocoloEscolhido();
+  const v2 = p === "V2Ray";
+  const trojan = p === "Trojan";
+  const auto = AUTO[p] || {};
+  const extra = CAMPOS[p] || {};
+
+  $("grupoVariante").hidden = !v2;
+  $("grupoUsuario").hidden = trojan;
+  $("secaoFuncionalidades").hidden = !(v2 || trojan);
+  $("grupoUuid").hidden = !v2;
+  $("grupoSeguranca").hidden = !v2;
+  $("grupoSni").hidden = !extra.sni;
+  $("grupoPayload").hidden = !extra.payload;
+
+  for (const campo of ["usuario", "senha"]) {
+    const el = $(campo);
+    el.readOnly = !!auto[campo];
+    document.querySelector(`.gerar[data-alvo="${campo}"]`).hidden = !auto[campo];
+    if (auto[campo] && !el.value) el.value = GERADORES[campo]();
+  }
+  if (v2 && !$("uuid").value) $("uuid").value = GERADORES.uuid();
+}
+
+document.querySelectorAll(".gerar").forEach(b =>
+  b.addEventListener("click", () => {
+    const alvo = b.dataset.alvo;
+    $(alvo).value = GERADORES[alvo]();
+  })
+);
+
+/* ---------- Preencher campos ---------- */
+function preencherCampos(d) {
+  const radio = document.querySelector(`input[name="protocolo"][value="${d.protocolo}"]`);
+  if (radio) radio.checked = true;
+  $("nome").value = d.nome || "";
+  $("variante").value = d.variante || "VMess";
+  $("endereco").value = d.endereco || "";
+  $("porta").value = d.porta || "";
+  $("usuario").value = d.usuario || "";
+  $("senha").value = d.senha || "";
+  $("sni").value = d.sni || "";
+  $("payload").value = d.payload || "";
+  $("uuid").value = d.uuid || "";
+  $("seguranca").value = d.seguranca || "auto";
+  $("transporte").value = d.transporte || "tcp";
+  $("caminho").value = d.caminho || "";
+  $("host").value = d.host || "";
+  $("tls").checked = d.tls !== false;
+  atualizarProtocolo();
+}
+
+/* ---------- Preencher por link ---------- */
+function base64ParaTexto(s) {
+  let limpo = s.replace(/-/g, "+").replace(/_/g, "/");
+  limpo = limpo.padEnd(Math.ceil(limpo.length / 4) * 4, "=");
+  const bytes = Uint8Array.from(atob(limpo), c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function lerLink(texto) {
+  const t = texto.trim();
+
+  if (t.startsWith("vmess://")) {
+    const j = JSON.parse(base64ParaTexto(t.slice(8)));
+    return {
+      protocolo: "V2Ray",
+      nome: j.ps || "",
+      variante: "VMess",
+      endereco: j.add || "",
+      porta: Number(j.port),
+      uuid: j.id || "",
+      seguranca: j.scy || "auto",
+      transporte: j.net || "tcp",
+      caminho: j.path || "",
+      host: j.host || "",
+      sni: j.sni || "",
+      tls: j.tls === "tls"
+    };
+  }
+
+  if (t.startsWith("vless://")) {
+    const u = new URL(t);
+    const p = u.searchParams;
+    return {
+      protocolo: "V2Ray",
+      nome: decodeURIComponent(u.hash.slice(1)),
+      variante: "VLESS",
+      endereco: u.hostname,
+      porta: Number(u.port),
+      uuid: decodeURIComponent(u.username),
+      seguranca: "none",
+      transporte: p.get("type") || "tcp",
+      caminho: p.get("path") || "",
+      host: p.get("host") || "",
+      sni: p.get("sni") || "",
+      tls: p.get("security") === "tls"
+    };
+  }
+
+  if (t.startsWith("trojan://")) {
+    const u = new URL(t);
+    const p = u.searchParams;
+    return {
+      protocolo: "Trojan",
+      nome: decodeURIComponent(u.hash.slice(1)),
+      endereco: u.hostname,
+      porta: Number(u.port),
+      senha: decodeURIComponent(u.username),
+      transporte: p.get("type") || "tcp",
+      caminho: p.get("path") || "",
+      host: p.get("host") || "",
+      sni: p.get("sni") || "",
+      tls: (p.get("security") || "tls") !== "none"
+    };
+  }
+
+  throw new Error("Link não reconhecido. Use vmess://, vless:// ou trojan://.");
+}
+
+$("btnPreencher").addEventListener("click", () => {
+  try {
+    preencherCampos(lerLink($("link").value));
+    mostrarErro("");
+  } catch (e) {
+    mostrarErro(e.message);
+  }
+});
+
+/* ---------- Abrir e fechar o formulário ---------- */
+$("btnAdicionar").addEventListener("click", () => {
+  editandoId = null;
+  $("tituloModal").textContent = "Adicionar Ajuste";
+  $("btnSalvar").textContent = "Adicionar";
+  $("form").reset();
+  mostrarErro("");
+  atualizarProtocolo();
+  $("modal").showModal();
+});
+
+function abrirEdicao(a) {
+  editandoId = a.id;
+  $("tituloModal").textContent = "Editar Ajuste";
+  $("btnSalvar").textContent = "Salvar";
+  $("form").reset();
+  mostrarErro("");
+  preencherCampos(a);
+  $("modal").showModal();
+}
+
+$("btnCancelar").addEventListener("click", () => $("modal").close());
+
+/* ---------- Guardar (adicionar ou editar) ---------- */
+$("form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const protocolo = protocoloEscolhido();
+  const v2 = protocolo === "V2Ray";
+  const trojan = protocolo === "Trojan";
+  const func = v2 || trojan;
+  const extra = CAMPOS[protocolo] || {};
+  const porta = Number($("porta").value);
+
+  if (!protocolo) return mostrarErro("Escolha um protocolo.");
+  if (!Number.isInteger(porta) || porta < 1 || porta > 65535) return mostrarErro("Porta inválida.");
+
+  const dados = {
+    nome: $("nome").value.trim(),
+    protocolo,
+    variante: v2 ? $("variante").value : null,
+    endereco: $("endereco").value.trim(),
+    porta,
+    usuario: trojan ? null : $("usuario").value.trim(),
+    senha: $("senha").value,
+    sni: extra.sni ? $("sni").value.trim() : null,
+    payload: extra.payload ? $("payload").value : null,
+    uuid: v2 ? $("uuid").value : null,
+    seguranca: v2 ? $("seguranca").value : null,
+    transporte: func ? $("transporte").value : null,
+    caminho: func ? $("caminho").value.trim() : null,
+    host: func ? $("host").value.trim() : null,
+    tls: func ? $("tls").checked : null
+  };
+
+  try {
+    if (editandoId) {
+      await updateDoc(doc(db, "servers", editandoId), { ...dados, atualizadoEm: serverTimestamp() });
+    } else {
+      await addDoc(collection(db, "servers"), { ...dados, ativo: true, criadoEm: serverTimestamp() });
+    }
+    $("modal").close();
+  } catch (e) {
+    mostrarErro("Erro ao guardar: " + e.message);
+  }
+});
+
+/* ---------- Lista, pesquisa e filtros ---------- */
+let ajustes = [];
+let filtroProtocolo = "Todos";
+
+function desenharChips() {
+  $("chips").replaceChildren(...["Todos", ...PROTOCOLOS].map(p => {
+    const b = document.createElement("button");
+    b.className = "chip" + (p === filtroProtocolo ? " ativo" : "");
+    b.textContent = p;
+    b.addEventListener("click", () => {
+      filtroProtocolo = p;
+      desenharChips();
+      desenharLista();
+    });
+    return b;
+  }));
+}
+
+function desenharLista() {
+  const termo = $("pesquisa").value.trim().toLowerCase();
+  const visiveis = ajustes.filter(a =>
+    (filtroProtocolo === "Todos" || a.protocolo === filtroProtocolo) &&
+    (!termo ||
+      a.nome?.toLowerCase().includes(termo) ||
+      a.endereco?.toLowerCase().includes(termo))
+  );
+  $("lista").replaceChildren(...visiveis.map(cartao));
+}
+
+function cartao(a) {
+  const art = document.createElement("article");
+  art.className = "cartao";
+
+  const titulo = document.createElement("h3");
+  titulo.textContent = a.nome;
+
+  const tipo = document.createElement("small");
+  tipo.textContent = a.variante ? `${a.protocolo} · ${a.variante}` : a.protocolo;
+
+  const endereco = document.createElement("small");
+  endereco.textContent = `${a.endereco}:${a.porta}`;
+
+  const editar = document.createElement("button");
+  editar.textContent = "Editar";
+  editar.addEventListener("click", () => abrirEdicao(a));
+
+  const excluir = document.createElement("button");
+  excluir.className = "perigo";
+  excluir.textContent = "Excluir Ajuste";
+  excluir.addEventListener("click", async () => {
+    if (!confirm(`Excluir o ajuste "${a.nome}"?`)) return;
+    await deleteDoc(doc(db, "servers", a.id));
+  });
+
+  const acoes = document.createElement("div");
+  acoes.className = "acoesCartao";
+  acoes.append(editar, excluir);
+
+  art.append(titulo, tipo, endereco, acoes);
+  return art;
+}
+
+onSnapshot(query(collection(db, "servers"), orderBy("nome")), snap => {
+  ajustes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  desenharLista();
+});
+
+$("pesquisa").addEventListener("input", desenharLista);
+desenharChips();
+atualizarProtocolo();
