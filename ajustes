@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOB Net VPN - Ajustes</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px 12px;
+    font-family: Arial, sans-serif;
+    background: #eef1f6;
+    color: #202735;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+    padding: 25px 20px;
+    background: white;
+    border-radius: 22px;
+}
+
+h2 { margin-top: 0; }
+
+label {
+    display: block;
+    margin: 20px 0 10px;
+    color: #777;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    font-size: 16px;
+    background: white;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border: 2px solid #1685ee;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.protocols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.protocol {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 10px;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.protocol input {
+    width: 20px;
+    accent-color: #1685ee;
+}
+
+.protocol:has(input:checked) {
+    background: #e8f2ff;
+    border-color: #1685ee;
+    color: #1764b0;
+}
+
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.section {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+.tls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tls input {
+    width: 20px;
+    accent-color: #1685ee;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+button {
+    padding: 14px 22px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.cancel {
+    background: white;
+    border: 1px solid #ddd;
+}
+
+.add {
+    background: #111;
+    color: white;
+}
+
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Adicionar Ajuste</h2>
+
+<form id="settingsForm">
+
+<label>Nome</label>
+<input id="name" placeholder="Nome do ajuste" required>
+
+<label>Protocolo</label>
+
+<div class="protocols">
+
+<label class="protocol">
+<input type="radio" name="protocol" value="SSH">
+SSH
+</label>
+
+<label class="protocol">
+<input type="radio" name="protocol" value="SSL/TLS">
+SSL/TLS
+</label>
+
+<label class="protocol">
+<input type="radio" name="protocol" value="V2Ray" checked>
+V2Ray
+</label>
+
+<label class="protocol">
+<input type="radio" name="protocol" value="SSL">
+SSL
+</label>
+
+<label class="protocol">
+<input type="radio" name="protocol" value="UDP">
+UDP
+</label>
+
+<label class="protocol">
+<input type="radio" name="protocol" value="WireGuard">
+WireGuard
+</label>
+
+</div>
+
+<div id="v2rayFields">
+
+<label>Variante do V2Ray</label>
+<select id="variant">
+<option value="VMess">VMess</option>
+<option value="VLESS">VLESS</option>
+</select>
+
+<label>Endereço</label>
+<input id="address"
+placeholder="servidor.exemplo.com" required>
+
+<label>Porta</label>
+<input id="port"
+type="number"
+placeholder="Introduza a porta do servidor"
+min="1"
+max="65535"
+required>
+
+<label>Nome de usuário</label>
+<input id="username" placeholder="Nome de usuário">
+
+<label>Palavra-passe</label>
+<input id="password" type="password"
+placeholder="Palavra-passe">
+
+<div class="section">
+
+<h3>Funcionalidades do V2Ray</h3>
+
+<label>UUID</label>
+
+<div style="display:flex; gap:8px">
+<input id="uuid" placeholder="UUID do servidor" required>
+<button type="button" class="cancel"
+onclick="generateUUID()">Gerar</button>
+</div>
+
+<div class="two-columns">
+
+<div>
+<label>Segurança</label>
+<select id="security">
+<option value="auto">auto</option>
+<option value="none">none</option>
+<option value="tls">tls</option>
+</select>
+</div>
+
+<div>
+<label>Transporte</label>
+<select id="transport">
+<option value="ws">WebSocket</option>
+<option value="tcp">TCP</option>
+<option value="grpc">gRPC</option>
+<option value="httpupgrade">HTTP Upgrade</option>
+</select>
+</div>
+
+</div>
+
+<label>SNI</label>
+<input id="sni" placeholder="dominio.com">
+
+<label>Payload</label>
+<textarea id="payload"
+placeholder="Insira o Payload autorizado"></textarea>
+
+<div class="tls">
+<input type="checkbox" id="tls" checked>
+<span>TLS ativado</span>
+</div>
+
+</div>
+</div>
+
+<div class="actions">
+<button type="reset" class="cancel">Cancelar</button>
+<button type="submit" class="add">Adicionar</button>
+</div>
+
+<p id="message"></p>
+
+</form>
+</div>
+
+<script>
+
+function generateUUID() {
+    document.getElementById("uuid").value =
+        crypto.randomUUID();
+}
+
+const form = document.getElementById("settingsForm");
+const v2rayFields = document.getElementById("v2rayFields");
+
+function updateProtocol() {
+    const selected = document.querySelector(
+        'input[name="protocol"]:checked'
+    ).value;
+
+    v2rayFields.classList.toggle(
+        "hidden",
+        selected !== "V2Ray"
+    );
+
+    if (selected === "V2Ray" &&
+        !document.getElementById("uuid").value) {
+        generateUUID();
+    }
+}
+
+document.querySelectorAll('input[name="protocol"]')
+.forEach(input => {
+    input.addEventListener("change", updateProtocol);
+});
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const protocol = document.querySelector(
+        'input[name="protocol"]:checked'
+    ).value;
+
+    const config = {
+        name: document.getElementById("name").value,
+        protocol: protocol
+    };
+
+    if (protocol === "V2Ray") {
+
+        const port = Number(
+            document.getElementById("port").value
+        );
+
+        if (!port || port < 1 || port > 65535) {
+            alert("Introduza uma porta válida.");
+            return;
+        }
+
+        const uuid = document.getElementById("uuid").value;
+
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid)) {
+            alert("Introduza um UUID válido.");
+            return;
+        }
+
+        config.v2ray = {
+            variant: document.getElementById("variant").value,
+            address: document.getElementById("address").value,
+            port: port,
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value,
+            uuid: uuid,
+            security: document.getElementById("security").value,
+            transport: document.getElementById("transport").value,
+            sni: document.getElementById("sni").value,
+            payload: document.getElementById("payload").value,
+            tls: document.getElementById("tls").checked
+        };
+    }
+
+    console.log("Configuração:", config);
+
+    document.getElementById("message").textContent =
+        "Configuração validada com sucesso!";
+});
+
+form.addEventListener("reset", () => {
+    setTimeout(updateProtocol, 0);
+});
+
+updateProtocol();
+
+</script>
+
+</body>
+</html>
