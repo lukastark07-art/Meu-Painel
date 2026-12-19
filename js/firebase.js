@@ -92,10 +92,19 @@ export async function checkBackendAdmin() {
     if (!result.ok) {
         sessionStorage.removeItem(cacheKey);
 
+        console.error("Erro da API:", {
+            status: result.status,
+            resposta: data,
+            email: user.email,
+            uid: user.uid
+        });
+
         throw new Error(
-            data.message ||
-            data.error ||
-            "Administrador não autorizado."
+            `Erro HTTP ${result.status}: ${
+                data.message ||
+                data.error ||
+                "Administrador não autorizado."
+            }`
         );
     }
 
