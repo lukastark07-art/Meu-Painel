@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ajustes</title>
+<style>
+  :root { --bg:#f4f6f8; --card:#fff; --texto:#1d2733; --secundario:#5b6776; --borda:#d6dce3; --azul:#2b7bd6; --vermelho:#d93a3a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--texto); }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  .topo { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .topo h1 { font-size:20px; margin:0; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--borda); background:#fff; cursor:pointer; }
+  button.primario { background:var(--azul); color:#fff; border-color:var(--azul); }
+  button.perigo { color:var(--vermelho); border-color:var(--vermelho); }
+  input, select, textarea { font:inherit; padding:8px 10px; border:1px solid var(--borda); border-radius:8px; width:100%; }
+  textarea { resize: vertical; font-family: ui-monospace, monospace; font-size: 13px; }
+  input[readonly] { background:#eef2f6; color:var(--secundario); }
+  .filtros { background:var(--card); border:1px solid var(--borda); border-radius:12px; padding:12px; margin-bottom:12px; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .chip { padding:5px 12px; border-radius:999px; border:1px solid var(--borda); background:#fff; font-size:12px; color:var(--secundario); }
+  .chip.ativo { background:#e6f0fc; color:var(--azul); border-color:var(--azul); }
+  .grelha { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:10px; }
+  .cartao { background:var(--card); border:1px solid var(--borda); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:6px; }
+  .cartao h3 { margin:0; font-size:15px; }
+  .cartao small { color:var(--secundario); }
+  .acoesCartao { display:flex; gap:8px; margin-top:6px; }
+  .linha { display:flex; gap:8px; align-items:center; }
+  .linha input { flex:1; }
+  .grupo { margin-bottom:12px; }
+  .grupo label { display:block; font-size:13px; color:var(--secundario); margin-bottom:4px; }
+  .opcoes { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+  .opcao { display:flex; align-items:center; gap:8px; padding:10px; border:1px solid var(--borda); border-radius:8px; cursor:pointer; font-size:14px; }
+  .opcao input { width:auto; }
+  .funcionalidades { border-top:1px solid var(--borda); padding-top:12px; margin-top:8px; }
+  .erro { color:var(--vermelho); font-size:13px; min-height:18px; }
+  .acoes { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+  dialog { border:none; border-radius:12px; padding:20px; width:min(480px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <h1>Ajustes</h1>
+    <button class="primario" id="btnAdicionar">Adicionar Ajuste</button>
+  </header>
+
+  <section class="filtros">
+    <input id="pesquisa" type="search" placeholder="Pesquisar por nome ou endereço" />
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="grelha" id="lista"></section>
+</main>
+
+<dialog id="modal">
+  <form id="form">
+    <h2 id="tituloModal" style="margin-top:0; font-size:18px;">Adicionar Ajuste</h2>
+
+    <div class="grupo">
+      <label for="link">Preencher automaticamente por link</label>
+      <div class="linha">
+        <input id="link" placeholder="Cole o link (vmess://, vless:// ou trojan://)" />
+        <button type="button" id="btnPreencher">Preencher</button>
+      </div>
+    </div>
+
+    <div class="grupo">
+      <label for="nome">Nome</label>
+      <input id="nome" required />
+    </div>
+
+    <div class="grupo">
+      <label>Protocolo</label>
+      <div class="opcoes" id="protocolos"></div>
+    </div>
+
+    <div class="grupo" id="grupoVariante" hidden>
+      <label for="variante">Variante do V2Ray</label>
+      <select id="variante">
+        <option>VMess</option>
+        <option>VLESS</option>
+      </select>
+    </div>
+
+    <div class="grupo">
+      <label for="endereco">Endereço</label>
+      <input id="endereco" required />
+    </div>
+
+    <div class="grupo">
+      <label for="porta">Porta</label>
+      <input id="porta" type="number" min="1" max="65535" required />
+    </div>
+
+    <div class="grupo" id="grupoUsuario">
+      <label for="usuario">Nome de usuário</label>
+      <div class="linha">
+        <input id="usuario" />
+        <button type="button" class="gerar" data-alvo="usuario" hidden aria-label="Gerar novamente">↻</button>
+      </div>
+    </div>
+
+    <div class="grupo" id="grupoSenha">
+      <label for="senha">Palavra-passe</label>
+      <div class="linha">
+        <input id="senha" />
+        <button type="button" class="gerar" data-alvo="senha" hidden aria-label="Gerar novamente">↻</button>
+      </div>
+    </div>
+
+    <div class="grupo" id="grupoSni" hidden>
+      <label for="sni">SNI</label>
+      <input id="sni" placeholder="dominio.com" />
+    </div>
+
+    <div class="grupo" id="grupoPayload" hidden>
+      <label for="payload">Payload</label>
+      <textarea id="payload" rows="4" placeholder="Cole o payload aqui"></textarea>
+    </div>
+
+    <div class="funcionalidades" id="secaoFuncionalidades" hidden>
+      <p style="margin:0 0 10px; font-size:14px; font-weight:500;">Funcionalidades do protocolo</p>
+
+      <div class="grupo" id="grupoUuid">
+        <label for="uuid">UUID</label>
+        <div class="linha">
+          <input id="uuid" readonly />
+          <button type="button" class="gerar" data-alvo="uuid" aria-label="Gerar novamente">↻</button>
+        </div>
+      </div>
+
+      <div class="grupo" id="grupoSeguranca">
+        <label for="seguranca">Segurança</label>
+        <select id="seguranca">
+          <option>auto</option>
+          <option>aes-128-gcm</option>
+          <option>chacha20-poly1305</option>
+          <option>none</option>
+        </select>
+      </div>
+
+      <div class="grupo">
+        <label for="transporte">Transporte</label>
+        <select id="transporte">
+          <option value="tcp">TCP</option>
+          <option value="ws">WebSocket</option>
+          <option value="grpc">gRPC</option>
+        </select>
+      </div>
+
+      <div class="grupo"><label for="caminho">Caminho</label><input id="caminho" placeholder="/caminho" /></div>
+      <div class="grupo"><label for="host">Host</label><input id="host" /></div>
+
+      <label class="opcao"><input type="checkbox" id="tls" checked /> TLS ativado</label>
+    </div>
+
+    <p class="erro" id="erro"></p>
+
+    <div class="acoes">
+      <button type="button" id="btnCancelar">Cancelar</button>
+      <button type="submit" class="primario" id="btnSalvar">Adicionar</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="ajustes.js"></script>
+</body>
+</html>
