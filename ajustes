@@ -6,7 +6,9 @@
 <title>MOB Net VPN - Ajustes</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
@@ -19,26 +21,29 @@ body {
 .container {
     max-width: 600px;
     margin: auto;
-    padding: 25px 20px;
+    padding: 24px 20px;
     background: white;
-    border-radius: 22px;
+    border-radius: 20px;
 }
 
-h2 { margin-top: 0; }
+h2 {
+    margin-top: 0;
+}
 
 label {
     display: block;
-    margin: 20px 0 10px;
+    margin: 19px 0 9px;
     color: #777;
 }
 
 input, select, textarea {
     width: 100%;
-    padding: 15px;
+    padding: 14px;
     border: 1px solid #ddd;
-    border-radius: 12px;
+    border-radius: 11px;
     font-size: 16px;
     background: white;
+    color: #222;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -47,7 +52,7 @@ input:focus, select:focus, textarea:focus {
 }
 
 textarea {
-    min-height: 100px;
+    min-height: 95px;
     resize: vertical;
 }
 
@@ -60,15 +65,15 @@ textarea {
 .protocol {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 14px 10px;
+    gap: 9px;
+    padding: 13px 9px;
     border: 1px solid #ddd;
-    border-radius: 12px;
+    border-radius: 11px;
     cursor: pointer;
 }
 
 .protocol input {
-    width: 20px;
+    width: 19px;
     accent-color: #1685ee;
 }
 
@@ -78,41 +83,46 @@ textarea {
     color: #1764b0;
 }
 
-.two-columns {
+.columns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
 
 .section {
-    margin-top: 25px;
-    padding-top: 20px;
+    margin-top: 23px;
+    padding-top: 18px;
     border-top: 1px solid #ddd;
 }
 
-.tls {
+.inline {
     display: flex;
+    gap: 8px;
     align-items: center;
-    gap: 10px;
 }
 
-.tls input {
-    width: 20px;
-    accent-color: #1685ee;
+.inline input {
+    min-width: 0;
+}
+
+.small-btn {
+    flex-shrink: 0;
+    background: white;
+    border: 1px solid #ddd;
 }
 
 .actions {
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
-    margin-top: 30px;
+    gap: 10px;
+    margin-top: 25px;
 }
 
 button {
-    padding: 14px 22px;
+    padding: 13px 19px;
     border: none;
-    border-radius: 12px;
-    font-size: 16px;
+    border-radius: 11px;
+    font-size: 15px;
     cursor: pointer;
 }
 
@@ -126,7 +136,68 @@ button {
     color: white;
 }
 
-.hidden { display: none; }
+.hidden {
+    display: none !important;
+}
+
+.hint {
+    font-size: 13px;
+    color: #888;
+    line-height: 1.5;
+}
+
+.config-card {
+    border: 1px solid #dce3ef;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.config-card strong {
+    font-size: 17px;
+}
+
+.card-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.card-actions button {
+    flex: 1;
+    min-height: 58px;
+    padding: 16px 22px;
+    font-size: 19px;
+    font-weight: bold;
+    border-radius: 12px;
+}
+
+.edit-btn {
+    background: #e8f2ff;
+    color: #1764b0;
+}
+
+.delete-btn {
+    background: #ffecec;
+    color: #c62828;
+}
+
+#message {
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+@media (max-width: 380px) {
+    .container {
+        padding: 18px 14px;
+    }
+
+    .card-actions button {
+        font-size: 16px;
+        padding: 12px;
+    }
+}
 </style>
 </head>
 
@@ -135,6 +206,21 @@ button {
 <div class="container">
 
 <h2>Adicionar Ajuste</h2>
+
+<label>Preencher automaticamente por link</label>
+
+<div class="inline">
+    <input id="importLink"
+    placeholder="Cole o link (vmess://, vless://, trojan://)">
+
+    <button type="button" class="small-btn"
+    onclick="importLink()">Preencher</button>
+</div>
+
+<p class="hint">
+Os campos abaixo serão preenchidos a partir do link,
+quando os dados estiverem disponíveis.
+</p>
 
 <form id="settingsForm">
 
@@ -175,48 +261,74 @@ UDP
 WireGuard
 </label>
 
+<label class="protocol">
+<input type="radio" name="protocol" value="Trojan">
+Trojan
+</label>
+
 </div>
 
 <div id="v2rayFields">
 
 <label>Variante do V2Ray</label>
+
 <select id="variant">
 <option value="VMess">VMess</option>
 <option value="VLESS">VLESS</option>
 </select>
 
-<label>Endereço</label>
-<input id="address"
-placeholder="servidor.exemplo.com" required>
+</div>
+
+<div id="serverFields">
+
+<label>Host</label>
+<input id="host" placeholder="dominio.com ou IP">
 
 <label>Porta</label>
-<input id="port"
-type="number"
-placeholder="Introduza a porta do servidor"
-min="1"
-max="65535"
-required>
+<input id="port" type="number"
+min="1" max="65535"
+placeholder="Porta do servidor">
 
 <label>Nome de usuário</label>
+
+<div class="inline">
 <input id="username" placeholder="Nome de usuário">
+<button type="button" class="small-btn"
+onclick="generateText('username')">↻</button>
+</div>
 
 <label>Palavra-passe</label>
-<input id="password" type="password"
+
+<div class="inline">
+<input id="password" type="text"
 placeholder="Palavra-passe">
+<button type="button" class="small-btn"
+onclick="generateText('password')">↻</button>
+</div>
+
+</div>
+
+<div id="advancedFields">
 
 <div class="section">
 
-<h3>Funcionalidades do V2Ray</h3>
+<h3>Funcionalidades do V2Ray / Trojan</h3>
+
+<div id="uuidArea">
 
 <label>UUID</label>
 
-<div style="display:flex; gap:8px">
-<input id="uuid" placeholder="UUID do servidor" required>
-<button type="button" class="cancel"
-onclick="generateUUID()">Gerar</button>
+<div class="inline">
+<input id="uuid" placeholder="UUID do servidor">
+<button type="button" class="small-btn"
+onclick="generateUUID()">↻</button>
 </div>
 
-<div class="two-columns">
+<p class="hint">Gerado automaticamente quando necessário.</p>
+
+</div>
+
+<div class="columns">
 
 <div>
 <label>Segurança</label>
@@ -244,115 +356,42 @@ onclick="generateUUID()">Gerar</button>
 
 <label>Payload</label>
 <textarea id="payload"
-placeholder="Insira o Payload autorizado"></textarea>
+placeholder="Introduza o Payload da configuração"></textarea>
 
-<div class="tls">
+<label class="protocol">
 <input type="checkbox" id="tls" checked>
-<span>TLS ativado</span>
-</div>
+TLS ativado
+</label>
 
 </div>
 </div>
 
 <div class="actions">
-<button type="reset" class="cancel">Cancelar</button>
-<button type="submit" class="add">Adicionar</button>
+
+<button type="button" class="cancel"
+onclick="resetForm()">Cancelar</button>
+
+<button type="submit" class="add"
+id="saveButton">Adicionar</button>
+
 </div>
 
 <p id="message"></p>
 
 </form>
+
+<div class="section">
+
+<h3>Configurações guardadas</h3>
+
+<div id="configList"></div>
+
 </div>
 
-<script>
+</div>
 
-function generateUUID() {
-    document.getElementById("uuid").value =
-        crypto.randomUUID();
-}
-
-const form = document.getElementById("settingsForm");
-const v2rayFields = document.getElementById("v2rayFields");
-
-function updateProtocol() {
-    const selected = document.querySelector(
-        'input[name="protocol"]:checked'
-    ).value;
-
-    v2rayFields.classList.toggle(
-        "hidden",
-        selected !== "V2Ray"
-    );
-
-    if (selected === "V2Ray" &&
-        !document.getElementById("uuid").value) {
-        generateUUID();
-    }
-}
-
-document.querySelectorAll('input[name="protocol"]')
-.forEach(input => {
-    input.addEventListener("change", updateProtocol);
-});
-
-form.addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const protocol = document.querySelector(
-        'input[name="protocol"]:checked'
-    ).value;
-
-    const config = {
-        name: document.getElementById("name").value,
-        protocol: protocol
-    };
-
-    if (protocol === "V2Ray") {
-
-        const port = Number(
-            document.getElementById("port").value
-        );
-
-        if (!port || port < 1 || port > 65535) {
-            alert("Introduza uma porta válida.");
-            return;
-        }
-
-        const uuid = document.getElementById("uuid").value;
-
-        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid)) {
-            alert("Introduza um UUID válido.");
-            return;
-        }
-
-        config.v2ray = {
-            variant: document.getElementById("variant").value,
-            address: document.getElementById("address").value,
-            port: port,
-            username: document.getElementById("username").value,
-            password: document.getElementById("password").value,
-            uuid: uuid,
-            security: document.getElementById("security").value,
-            transport: document.getElementById("transport").value,
-            sni: document.getElementById("sni").value,
-            payload: document.getElementById("payload").value,
-            tls: document.getElementById("tls").checked
-        };
-    }
-
-    console.log("Configuração:", config);
-
-    document.getElementById("message").textContent =
-        "Configuração validada com sucesso!";
-});
-
-form.addEventListener("reset", () => {
-    setTimeout(updateProtocol, 0);
-});
-
-updateProtocol();
-
-</script>
+<!-- LIGAÇÃO AO JAVASCRIPT EXTERNO -->
+<script src="ajuste.js"></script>
 
 </body>
 </html>
