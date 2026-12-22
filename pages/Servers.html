@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servidores - MOB Net VPN</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
+
+    <style>
+        .config-section {
+            display: none;
+            margin-top: 18px;
+        }
+
+        .config-section.active {
+            display: block;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field-grid > div {
+            min-width: 0;
+        }
+
+        .field-full {
+            grid-column: 1 / -1;
+        }
+
+        .server-card input,
+        .server-card select,
+        .server-card textarea {
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+        }
+
+        .server-card textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .pick-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .pick-button {
+            width: auto;
+            margin: 0;
+            padding: 8px 12px;
+            font-size: 18px;
+            line-height: 1;
+            border-radius: 10px;
+            border: 1px solid rgba(70,130,255,.35);
+            background: #1c2535;
+            cursor: pointer;
+        }
+
+        .pick-button.selected {
+            border-color: #2d7ff9;
+            box-shadow: 0 0 0 2px rgba(45,127,249,.45);
+        }
+
+        .import-box {
+            border: 1px dashed #368cff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 18px;
+        }
+
+        .server-entry {
+            border: 1px solid rgba(70,130,255,.35);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .server-entry button {
+            margin: 5px 5px 0 0;
+        }
+
+        .server-order {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .server-order h3 {
+            margin: 0;
+        }
+
+        .server-state {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid transparent;
+        }
+
+        .server-state.online {
+            color: #087a35;
+            background: rgba(0, 200, 83, .15);
+            border-color: #16a34a;
+        }
+
+        .server-state.offline {
+            color: #c62828;
+            background: rgba(244, 67, 54, .13);
+            border-color: #dc2626;
+        }
+
+        .server-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .server-actions button {
+            margin: 0;
+        }
+
+        .state-button {
+            border: 0;
+            border-radius: 8px;
+            padding: 9px 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .state-button.activate {
+            background: #16a34a;
+            color: white;
+        }
+
+        .state-button.deactivate {
+            background: #dc2626;
+            color: white;
+        }
+
+        .server-entry .edit-button {
+            background: #1976d2;
+            color: white;
+        }
+
+        .server-entry .delete-button {
+            background: #dc2626;
+            color: white;
+        }
+
+        .small-note {
+            color: #999;
+            font-size: 12px;
+        }
+
+        @media(max-width:600px) {
+            .field-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .server-order {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="top-header">
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
+
+<aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span></h2>
+
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▦ Painel</button>
+
+    <p class="menu-title">GESTÃO</p>
+    <button class="active" onclick="openPage('servers.html')">▣ Servidores</button>
+    <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
+    <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
+
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+    <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
+
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
+</aside>
+
+<main class="page-content">
+
+    <h2>Gestão de servidores</h2>
+    <p>Configura e administra os servidores do MOB Net VPN.</p>
+
+    <section class="server-card">
+        <h3>Adicionar / editar servidor</h3>
+
+        <form id="server-form">
+
+            <input type="hidden" id="server-id">
+
+            <label for="server-name">Nome do servidor (opcional)</label>
+            <input id="server-name" type="text"
+                placeholder="Ex.: MyMuze SSH 01">
+            <p class="small-note">
+                Este nome aparece na app quando o utilizador se esquecer
+                do servidor. Se ficar vazio, usa-se o endereço.
+            </p>
+
+            <label for="server-flag">Emoji ou bandeira (opcional)</label>
+            <input id="server-flag" type="text" maxlength="8"
+                placeholder="Ex.: 🇲🇿 ou 🚀">
+
+            <div id="flag-grid" class="pick-grid"></div>
+
+            <label>Ícone</label>
+            <input id="server-icon" type="hidden" value="globe">
+
+            <div id="icon-grid" class="pick-grid"></div>
+
+            <label for="server-protocol">Protocolo</label>
+            <select id="server-protocol" required>
+                <option value="SSH">SSH Tunnel</option>
+                <option value="SSL_TLS">SSL/TLS</option>
+                <option value="SSL">SSL</option>
+                <option value="UDP">UDP</option>
+                <option value="VMESS">V2Ray VMess</option>
+                <option value="VLESS">VLESS</option>
+                <option value="TROJAN">Trojan</option>
+                <option value="OPENVPN">OpenVPN</option>
+                <option value="WIREGUARD">WireGuard</option>
+            </select>
+
+            <label for="server-host">Host (domínio ou IP)</label>
+            <input id="server-host" type="text"
+                placeholder="dominio.com ou IP" required>
+
+            <label for="server-username">Nome de utilizador</label>
+            <input id="server-username" type="text"
+                autocomplete="off" placeholder="Utilizador">
+
+            <label for="server-password">Palavra-passe</label>
+            <input id="server-password" type="password"
+                autocomplete="new-password" placeholder="Palavra-passe">
+
+            <label for="server-port">Porta (opcional)</label>
+            <input id="server-port" type="number"
+                min="1" max="65535" placeholder="443">
+
+            <label for="server-sni">SNI (opcional)</label>
+            <input id="server-sni" type="text"
+                placeholder="Ex.: exemplo.com">
+
+            <div id="payload-wrap" hidden>
+                <label for="server-payload">Payload</label>
+                <textarea id="server-payload"
+                    placeholder="Payload do servidor"></textarea>
+            </div>
+
+            <!-- SSH: usa só os campos gerais -->
+            <div id="ssh-section" class="config-section">
+                <p class="small-note">
+                    SSH usa apenas os campos gerais acima.
+                </p>
+            </div>
+
+            <!-- SSL/TLS: usa só os campos gerais -->
+            <div id="ssltls-section" class="config-section">
+                <p class="small-note">
+                    SSL/TLS usa apenas os campos gerais acima.
+                </p>
+            </div>
+
+            <!-- SSL: usa só os campos gerais -->
+            <div id="ssl-section" class="config-section">
+                <p class="small-note">
+                    SSL usa apenas os campos gerais acima.
+                </p>
+            </div>
+
+            <!-- UDP: usa só os campos gerais -->
+            <div id="udp-section" class="config-section">
+                <p class="small-note">
+                    UDP usa apenas os campos gerais acima.
+                </p>
+            </div>
+
+            <!-- VMESS -->
+            <div id="vmess-section" class="config-section">
+                <h3>Configuração V2Ray VMess</h3>
+
+                <div class="field-grid">
+                    <div class="field-full">
+                        <label for="vmess-uuid">UUID</label>
+                        <input id="vmess-uuid" type="text"
+                            autocomplete="off" placeholder="UUID do utilizador">
+                    </div>
+
+                    <div>
+                        <label for="vmess-alterid">AlterID</label>
+                        <input id="vmess-alterid" type="number"
+                            min="0" placeholder="0">
+                    </div>
+
+                    <div>
+                        <label for="vmess-encryption">Encryption</label>
+                        <select id="vmess-encryption">
+                            <option value="auto">auto</option>
+                            <option value="none">none</option>
+                            <option value="aes-128-gcm">aes-128-gcm</option>
+                            <option value="chacha20-poly1305">chacha20-poly1305</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vmess-network">Transporte</label>
+                        <select id="vmess-network">
+                            <option value="tcp">TCP</option>
+                            <option value="ws">WebSocket</option>
+                            <option value="grpc">gRPC</option>
+                            <option value="httpupgrade">HTTP Upgrade</option>
+                            <option value="kcp">mKCP</option>
+                            <option value="quic">QUIC</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vmess-tls">Segurança TLS</label>
+                        <select id="vmess-tls">
+                            <option value="none">Sem TLS</option>
+                            <option value="tls">TLS</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vmess-host">Host do transporte</label>
+                        <input id="vmess-host" type="text"
+                            placeholder="Host do WebSocket/HTTP">
+                    </div>
+
+                    <div class="field-full">
+                        <label for="vmess-path">Path</label>
+                        <input id="vmess-path" type="text"
+                            placeholder="/caminho">
+                    </div>
+                </div>
+            </div>
+
+            <!-- VLESS -->
+            <div id="vless-section" class="config-section">
+                <h3>Configuração VLESS</h3>
+
+                <div class="field-grid">
+                    <div class="field-full">
+                        <label for="vless-uuid">UUID</label>
+                        <input id="vless-uuid" type="text"
+                            autocomplete="off" placeholder="UUID do utilizador">
+                    </div>
+
+                    <div>
+                        <label for="vless-network">Transporte</label>
+                        <select id="vless-network">
+                            <option value="tcp">TCP</option>
+                            <option value="ws">WebSocket</option>
+                            <option value="grpc">gRPC</option>
+                            <option value="httpupgrade">HTTP Upgrade</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vless-security">Segurança</label>
+                        <select id="vless-security">
+                            <option value="none">None</option>
+                            <option value="tls">TLS</option>
+                            <option value="reality">REALITY</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="vless-host">Host do transporte</label>
+                        <input id="vless-host" type="text">
+                    </div>
+
+                    <div>
+                        <label for="vless-path">Path</label>
+                        <input id="vless-path" type="text">
+                    </div>
+                </div>
+            </div>
+
+            <!-- TROJAN -->
+            <div id="trojan-section" class="config-section">
+                <h3>Configuração Trojan</h3>
+
+                <div class="field-grid">
+                    <div>
+                        <label for="trojan-network">Transporte</label>
+                        <select id="trojan-network">
+                            <option value="tcp">TCP</option>
+                            <option value="ws">WebSocket</option>
+                            <option value="grpc">gRPC</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="trojan-host">Host do transporte</label>
+                        <input id="trojan-host" type="text">
+                    </div>
+
+                    <div class="field-full">
+                        <label for="trojan-path">Path</label>
+                        <input id="trojan-path" type="text">
+                    </div>
+                </div>
+            </div>
+
+            <!-- OPENVPN -->
+            <div id="openvpn-section" class="config-section">
+                <h3>Configuração OpenVPN</h3>
+
+                <div class="field-grid">
+                    <div>
+                        <label for="openvpn-transport">Transporte</label>
+                        <select id="openvpn-transport">
+                            <option value="udp">UDP</option>
+                            <option value="tcp">TCP</option>
+                        </select>
+                    </div>
+
+                    <div class="field-full">
+                        <label for="openvpn-config">Configuração .ovpn</label>
+                        <textarea id="openvpn-config"
+                            placeholder="Conteúdo do ficheiro de configuração"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WIREGUARD -->
+            <div id="wireguard-section" class="config-section">
+                <h3>Configuração WireGuard</h3>
+
+                <label for="wg-public-key">Chave pública do servidor</label>
+                <input id="wg-public-key" type="text">
+
+                <label for="wg-private-key">Chave privada do cliente</label>
+                <input id="wg-private-key" type="password"
+                    autocomplete="new-password">
+
+                <div class="field-grid">
+                    <div>
+                        <label for="wg-address">Endereço do cliente</label>
+                        <input id="wg-address" type="text"
+                            placeholder="Endereço da interface">
+                    </div>
+
+                    <div>
+                        <label for="wg-endpoint">Endpoint</label>
+                        <input id="wg-endpoint" type="text">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" id="save-button">
+                Guardar servidor
+            </button>
+
+            <button type="button" id="cancel-edit" hidden>
+                Cancelar edição
+            </button>
+
+            <p id="form-status"></p>
+        </form>
+    </section>
+
+    <!-- IMPORTAÇÃO -->
+    <section class="server-card">
+        <h3>Importar configuração V2Ray</h3>
+
+        <div class="import-box">
+            <label for="import-data">
+                Cola um link VMess, VLESS ou JSON
+            </label>
+
+            <textarea id="import-data"
+                placeholder="vmess://...&#10;vless://...&#10;ou cola aqui o JSON"></textarea>
+
+            <button type="button" id="import-button">
+                Importar e preencher campos
+            </button>
+
+            <p id="import-status"></p>
+
+            <p class="small-note">
+                A importação é feita localmente no navegador.
+                Confirma os campos antes de guardar.
+            </p>
+        </div>
+    </section>
+
+    <!-- LISTA DE SERVIDORES -->
+    <section class="server-card">
+        <h3>Servidores registados</h3>
+
+        <p id="server-count">A carregar...</p>
+
+        <p class="small-note">
+            Os servidores aparecem pela ordem de registo.
+            O estado pode ser alterado pelo administrador.
+        </p>
+
+        <div id="server-list">
+            A consultar Firestore...
+        </div>
+    </section>
+
+    <div class="warning">
+        <p>
+            As palavras-passe, UUIDs, chaves privadas e configurações
+            .ovpn guardados nesta página ficam no Firestore em texto
+            simples. Qualquer administrador com acesso à base de dados
+            pode lê-los. Confirma que as regras do Firestore só permitem
+            ao admin ler e escrever na coleção servers.
+        </p>
+    </div>
+
+</main>
+
+<script src="../js/navigation.js"></script>
+
+<script>
+    function toggleMenu() {
+        document.getElementById("sidebar").classList.toggle("open");
+    }
+</script>
+
+<script type="module">
+
+import { db, auth } from "../js/firebase.js";
+
+import {
+    collection,
+    addDoc,
+    getDocs,
+    updateDoc,
+    deleteDoc,
+    doc,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+import {
+    onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+const $ = id => document.getElementById(id);
+
+const protocol = $("server-protocol");
+const form = $("server-form");
+const status = $("form-status");
+const list = $("server-list");
+const count = $("server-count");
+
+let adminReady = false;
+let servers = [];
+
+const sections = {
+    SSH: "ssh-section",
+    SSL_TLS: "ssltls-section",
+    SSL: "ssl-section",
+    UDP: "udp-section",
+    VMESS: "vmess-section",
+    VLESS: "vless-section",
+    TROJAN: "trojan-section",
+    OPENVPN: "openvpn-section",
+    WIREGUARD: "wireguard-section"
+};
+
+/* Protocolos que mostram o campo Payload */
+const PAYLOAD_PROTOCOLS = ["SSH", "SSL_TLS", "SSL", "VMESS"];
+
+/* Emoji/bandeira e ícone (como no ecrã de Ajustes) */
+
+const FLAG_OPTIONS = [
+    "🇲🇿", "🇵🇹", "🇧🇷", "🇦🇴", "🇺🇸", "🇬🇧",
+    "🇩🇪", "🇫🇷", "🚀", "⚡", "🔒", "🛡️",
+    "🌐", "📶", "⭐", "🔥", "💎", "🎵",
+    "🎮", "📺"
+];
+
+const ICON_OPTIONS = [
+    { value: "globe", label: "🌐" },
+    { value: "shield", label: "🛡️" },
+    { value: "lock", label: "🔒" },
+    { value: "zap", label: "⚡" },
+    { value: "server", label: "🖥️" },
+    { value: "star", label: "⭐" },
+    { value: "cloud", label: "☁️" },
+    { value: "key", label: "🔑" }
+];
+
+function showProtocol() {
+    Object.values(sections).forEach(id => {
+        $(id).classList.remove("active");
+    });
+
+    $(sections[protocol.value]).classList.add("active");
+
+    $("payload-wrap").hidden =
+        !PAYLOAD_PROTOCOLS.includes(protocol.value);
+}
+
+protocol.addEventListener("change", showProtocol);
+
+function value(id) {
+    return $(id).value.trim();
+}
+
+function setValue(id, val) {
+    if (val !== undefined && val !== null) {
+        $(id).value = val;
+    }
+}
+
+function buildPicker(gridId, options, inputId) {
+    const grid = $(gridId);
+
+    options.forEach(option => {
+        const label = typeof option === "string" ? option : option.label;
+        const val = typeof option === "string" ? option : option.value;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "pick-button";
+        button.dataset.value = val;
+        button.textContent = label;
+
+        button.addEventListener("click", () => {
+            $(inputId).value = val;
+            markPicker(gridId, val);
+        });
+
+        grid.appendChild(button);
+    });
+}
+
+function markPicker(gridId, selected) {
+    $(gridId).querySelectorAll(".pick-button").forEach(button => {
+        button.classList.toggle(
+            "selected",
+            button.dataset.value === selected
+        );
+    });
+}
+
+function resetPickers() {
+    $("server-icon").value = "globe";
+    markPicker("icon-grid", "globe");
+    markPicker("flag-grid", "");
+}
+
+function clearForm() {
+    form.reset();
+    $("server-id").value = "";
+    resetPickers();
+    $("save-button").textContent = "Guardar servidor";
+    $("cancel-edit").hidden = true;
+    showProtocol();
+}
+
+$("cancel-edit").addEventListener("click", clearForm);
+
+function decodeBase64(text) {
+    const normalized = text.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(normalized);
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+}
+
+function parseVmess(input) {
+    const encoded = input.substring("vmess://".length).split("#")[0];
+    const data = JSON.parse(decodeBase64(encoded));
+
+    protocol.value = "VMESS";
+
+    setValue("server-name", data.ps || "");
+    setValue("server-host", data.add || "");
+    setValue("server-port", data.port || "");
+    setValue("server-sni", data.sni || data.host || "");
+
+    setValue("vmess-uuid", data.id || "");
+    setValue("vmess-alterid", data.aid ?? "0");
+    setValue("vmess-encryption", data.scy || "auto");
+    setValue("vmess-network", data.net || "tcp");
+    setValue("vmess-tls", data.tls === "tls" ? "tls" : "none");
+    setValue("vmess-host", data.host || "");
+    setValue("vmess-path", data.path || "");
+
+    showProtocol();
+}
+
+function parseVless(input) {
+    const url = new URL(input);
+
+    protocol.value = "VLESS";
+
+    setValue(
+        "server-name",
+        decodeURIComponent(url.hash.slice(1)) || "Servidor VLESS"
+    );
+    setValue("server-host", url.hostname);
+    setValue("server-port", url.port || "443");
+
+    const params = url.searchParams;
+
+    setValue("server-sni", params.get("sni") || "");
+
+    setValue("vless-uuid", decodeURIComponent(url.username));
+    setValue("vless-network", params.get("type") || "tcp");
+    setValue("vless-security", params.get("security") || "none");
+    setValue("vless-host", params.get("host") || "");
+    setValue("vless-path", params.get("path") || "");
+
+    showProtocol();
+}
+
+function parseJson(input) {
+    const data = JSON.parse(input);
+    const outbounds = data.outbounds || [];
+
+    const proxy = outbounds.find(item =>
+        ["vmess", "vless", "trojan"].includes(item.protocol)
+    );
+
+    if (!proxy) {
+        throw new Error(
+            "Não foi encontrado um outbound VMess, VLESS ou Trojan."
+        );
+    }
+
+    const settings = proxy.settings || {};
+    const server = settings.vnext?.[0] || settings.servers?.[0] || {};
+    const user = server.users?.[0] || {};
+
+    const type = proxy.protocol.toUpperCase();
+    protocol.value = type;
+
+    setValue("server-name", proxy.tag || type);
+    setValue("server-host", server.address || "");
+    setValue("server-port", server.port || "");
+
+    const stream = proxy.streamSettings || {};
+    const network = stream.network || "tcp";
+    const security = stream.security || "none";
+    const tls = stream.tlsSettings || {};
+
+    setValue("server-sni", tls.serverName || "");
+
+    if (type === "VMESS") {
+        setValue("vmess-uuid", user.id || "");
+        setValue("vmess-alterid", user.alterId ?? "0");
+        setValue("vmess-network", network);
+        setValue("vmess-tls", security === "tls" ? "tls" : "none");
+        setValue("vmess-host", stream.wsSettings?.headers?.Host || "");
+        setValue("vmess-path", stream.wsSettings?.path || "");
+    }
+
+    if (type === "VLESS") {
+        setValue("vless-uuid", user.id || "");
+        setValue("vless-network", network);
+        setValue("vless-security", security);
+        setValue("vless-host", stream.wsSettings?.headers?.Host || "");
+        setValue("vless-path", stream.wsSettings?.path || "");
+    }
+
+    if (type === "TROJAN") {
+        setValue("server-password", user.password || "");
+        setValue("trojan-network", network);
+        setValue("trojan-host", stream.wsSettings?.headers?.Host || "");
+        setValue("trojan-path", stream.wsSettings?.path || "");
+    }
+
+    showProtocol();
+}
+
+$("import-button").addEventListener("click", function() {
+    const input = value("import-data");
+
+    $("import-status").textContent = "";
+
+    if (!input) {
+        $("import-status").textContent =
+            "Cola primeiro uma configuração.";
+        return;
+    }
+
+    try {
+        if (input.startsWith("vmess://")) {
+            parseVmess(input);
+        } else if (input.startsWith("vless://")) {
+            parseVless(input);
+        } else if (input.trim().startsWith("{")) {
+            parseJson(input);
+        } else {
+            throw new Error(
+                "Formato não reconhecido. Usa VMess, VLESS ou JSON."
+            );
+        }
+
+        $("import-status").textContent =
+            "Configuração interpretada. Confirma os campos preenchidos.";
+
+    } catch (error) {
+        console.error(error);
+        $("import-status").textContent =
+            "Não foi possível interpretar: " + error.message;
+    }
+});
+
+function collectPublicData() {
+    const host = value("server-host");
+    const port = value("server-port");
+
+    const common = {
+        name: value("server-name") || host,
+        flag: value("server-flag"),
+        icon: value("server-icon") || "globe",
+        host: host,
+        protocol: protocol.value,
+        port: port ? Number(port) : null,
+        username: value("server-username"),
+        password: value("server-password"),
+        sni: value("server-sni"),
+        payload: PAYLOAD_PROTOCOLS.includes(protocol.value)
+            ? value("server-payload")
+            : ""
+    };
+
+    if (protocol.value === "VMESS") {
+        return {
+            ...common,
+            uuid: value("vmess-uuid"),
+            alterId: Number(value("vmess-alterid") || 0),
+            encryption: value("vmess-encryption"),
+            network: value("vmess-network"),
+            tls: value("vmess-tls"),
+            transportHost: value("vmess-host"),
+            path: value("vmess-path")
+        };
+    }
+
+    if (protocol.value === "VLESS") {
+        return {
+            ...common,
+            uuid: value("vless-uuid"),
+            network: value("vless-network"),
+            security: value("vless-security"),
+            transportHost: value("vless-host"),
+            path: value("vless-path")
+        };
+    }
+
+    if (protocol.value === "TROJAN") {
+        return {
+            ...common,
+            network: value("trojan-network"),
+            transportHost: value("trojan-host"),
+            path: value("trojan-path")
+        };
+    }
+
+    if (protocol.value === "OPENVPN") {
+        return {
+            ...common,
+            transport: value("openvpn-transport"),
+            config: value("openvpn-config")
+        };
+    }
+
+    if (protocol.value === "WIREGUARD") {
+        return {
+            ...common,
+            publicKey: value("wg-public-key"),
+            privateKey: value("wg-private-key"),
+            address: value("wg-address"),
+            endpoint: value("wg-endpoint")
+        };
+    }
+
+    return common;
+}
+
+function validData(data) {
+    if (!data.host) return false;
+
+    if (data.port !== null) {
+        return Number.isInteger(data.port) &&
+            data.port >= 1 &&
+            data.port <= 65535;
+    }
+
+    return true;
+}
+
+onAuthStateChanged(auth, async user => {
+    if (!user) return;
+
+    adminReady = true;
+    await loadServers();
+});
+
+/* ORDENAR SERVIDORES */
+
+function sortServers(items) {
+    return [...items].sort((a, b) => {
+        const dateA = a.createdAt?.seconds || 0;
+        const dateB = b.createdAt?.seconds || 0;
+
+        return dateA - dateB;
+    });
+}
+
+/* CARREGAR SERVIDORES */
+
+async function loadServers() {
+    list.textContent = "A carregar servidores...";
+
+    try {
+        const result = await getDocs(collection(db, "servers"));
+
+        servers = result.docs.map(item => ({
+            id: item.id,
+            ...item.data()
+        }));
+
+        servers = sortServers(servers);
+
+        count.textContent =
+            "Total de servidores: " + servers.length;
+
+        list.replaceChildren();
+
+        if (servers.length === 0) {
+            list.textContent =
+                "Ainda não existem servidores registados.";
+            return;
+        }
+
+        servers.forEach((server, index) => {
+            const card = document.createElement("div");
+            card.className = "server-entry";
+
+            /* Cabeçalho e número */
+
+            const order = document.createElement("div");
+            order.className = "server-order";
+
+            const title = document.createElement("h3");
+            title.textContent = "Servidor " + (index + 1);
+
+            /* Estado atual */
+
+            const isOnline = server.status === "online";
+
+            const state = document.createElement("span");
+            state.className = "server-state " +
+                (isOnline ? "online" : "offline");
+
+            state.textContent = isOnline
+                ? "● Ativo"
+                : "● Desligado";
+
+            order.append(title, state);
+
+            /* Nome e informações */
+
+            const name = document.createElement("p");
+            name.textContent =
+                (server.flag ? server.flag + " " : "") +
+                "Nome: " + (server.name || "Sem nome");
+
+            const details = document.createElement("p");
+            details.textContent =
+                (server.protocol || "Sem protocolo") +
+                " | " +
+                (server.host || "Sem endereço") +
+                ":" +
+                (server.port || "—");
+
+            /* Botões de estado */
+
+            const actions = document.createElement("div");
+            actions.className = "server-actions";
+
+            const activate = document.createElement("button");
+            activate.type = "button";
+            activate.className = "state-button activate";
+            activate.textContent = "Marcar Ativo";
+
+            activate.disabled = isOnline;
+
+            activate.addEventListener("click", () => {
+                changeServerStatus(server.id, "online");
+            });
+
+            const deactivate = document.createElement("button");
+            deactivate.type = "button";
+            deactivate.className = "state-button deactivate";
+            deactivate.textContent = "Marcar Desligado";
+
+            deactivate.disabled = !isOnline;
+
+            deactivate.addEventListener("click", () => {
+                changeServerStatus(server.id, "offline");
+            });
+
+            /* Editar */
+
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "edit-button";
+            edit.textContent = "Editar";
+
+            edit.addEventListener("click", () => {
+                editServer(server);
+            });
+
+            /* Eliminar */
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "delete-button";
+            remove.textContent = "Eliminar";
+
+            remove.addEventListener("click", () => {
+                removeServer(server.id);
+            });
+
+            actions.append(
+                activate,
+                deactivate,
+                edit,
+                remove
+            );
+
+            card.append(
+                order,
+                name,
+                details,
+                actions
+            );
+
+            list.appendChild(card);
+
+            if (index < servers.length - 1) {
+                const separator = document.createElement("hr");
+                separator.style.marginTop = "15px";
+                separator.style.opacity = "0.25";
+                list.appendChild(separator);
+            }
+        });
+
+    } catch (error) {
+        console.error(error);
+        list.textContent =
+            "Erro ao consultar o Firestore. Verifica as regras.";
+    }
+}
+
+/* ALTERAR ESTADO */
+
+async function changeServerStatus(id, newStatus) {
+    if (!adminReady) {
+        alert("Sessão do administrador não confirmada.");
+        return;
+    }
+
+    try {
+        await updateDoc(doc(db, "servers", id), {
+            status: newStatus,
+            statusUpdatedAt: serverTimestamp()
+        });
+
+        await loadServers();
+
+    } catch (error) {
+        console.error(error);
+        alert("Não foi possível alterar o estado do servidor.");
+    }
+}
+
+/* EDITAR SERVIDOR */
+
+function editServer(server) {
+    form.reset();
+
+    $("server-id").value = server.id;
+
+    setValue("server-name", server.name);
+    setValue("server-flag", server.flag);
+    setValue("server-icon", server.icon || "globe");
+    setValue("server-host", server.host);
+    setValue("server-username", server.username);
+    setValue("server-password", server.password);
+    setValue("server-port", server.port);
+    setValue("server-sni", server.sni);
+    setValue("server-payload", server.payload);
+
+    markPicker("flag-grid", server.flag || "");
+    markPicker("icon-grid", server.icon || "globe");
+
+    protocol.value = server.protocol;
+    showProtocol();
+
+    if (server.protocol === "VMESS") {
+        setValue("vmess-uuid", server.uuid);
+        setValue("vmess-alterid", server.alterId);
+        setValue("vmess-encryption", server.encryption);
+        setValue("vmess-network", server.network);
+        setValue("vmess-tls", server.tls);
+        setValue("vmess-host", server.transportHost);
+        setValue("vmess-path", server.path);
+    }
+
+    if (server.protocol === "VLESS") {
+        setValue("vless-uuid", server.uuid);
+        setValue("vless-network", server.network);
+        setValue("vless-security", server.security);
+        setValue("vless-host", server.transportHost);
+        setValue("vless-path", server.path);
+    }
+
+    if (server.protocol === "TROJAN") {
+        setValue("trojan-network", server.network);
+        setValue("trojan-host", server.transportHost);
+        setValue("trojan-path", server.path);
+    }
+
+    if (server.protocol === "OPENVPN") {
+        setValue("openvpn-transport", server.transport);
+        setValue("openvpn-config", server.config);
+    }
+
+    if (server.protocol === "WIREGUARD") {
+        setValue("wg-public-key", server.publicKey);
+        setValue("wg-private-key", server.privateKey);
+        setValue("wg-address", server.address);
+        setValue("wg-endpoint", server.endpoint);
+    }
+
+    $("save-button").textContent = "Guardar alterações";
+    $("cancel-edit").hidden = false;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+/* ELIMINAR SERVIDOR */
+
+async function removeServer(id) {
+    if (!confirm(
+        "Tens a certeza de que queres eliminar este registo?"
+    )) {
+        return;
+    }
+
+    try {
+        await deleteDoc(doc(db, "servers", id));
+        await loadServers();
+
+    } catch (error) {
+        console.error(error);
+        alert("Não foi possível eliminar o servidor.");
+    }
+}
+
+/* GUARDAR SERVIDOR */
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!adminReady) {
+        status.textContent =
+            "A verificar a sessão do administrador...";
+        return;
+    }
+
+    const data = collectPublicData();
+
+    if (!validData(data)) {
+        status.textContent =
+            "Preenche o host e, se indicares uma porta, que seja válida.";
+        return;
+    }
+
+    const id = $("server-id").value;
+    const button = $("save-button");
+
+    button.disabled = true;
+    status.textContent = "A guardar informações...";
+
+    try {
+        if (id) {
+            await updateDoc(doc(db, "servers", id), {
+                ...data,
+                updatedAt: serverTimestamp()
+            });
+
+        } else {
+            await addDoc(collection(db, "servers"), {
+                ...data,
+                status: "offline",
+                createdAt: serverTimestamp()
+            });
+        }
+
+        status.textContent =
+            "Informações do servidor guardadas com sucesso.";
+
+        clearForm();
+        await loadServers();
+
+    } catch (error) {
+        console.error(error);
+        status.textContent =
+            "Erro ao guardar. Verifica as permissões do Firestore.";
+
+    } finally {
+        button.disabled = false;
+    }
+});
+
+buildPicker(
+    "flag-grid",
+    FLAG_OPTIONS,
+    "server-flag"
+);
+
+buildPicker("icon-grid", ICON_OPTIONS, "server-icon");
+
+$("server-flag").addEventListener("input", () => {
+    markPicker("flag-grid", value("server-flag"));
+});
+
+resetPickers();
+showProtocol();
+
+</script>
+
+</body>
+</html>
