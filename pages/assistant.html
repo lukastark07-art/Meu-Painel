@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liza AI - MOB Net VPN</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
+</head>
+<body>
+
+<header class="top-header">
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
+
+<aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span></h2>
+
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▦ Painel</button>
+
+    <p class="menu-title">GESTÃO</p>
+    <button onclick="openPage('servers.html')">▣ Servidores</button>
+    <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
+    <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
+
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+    <button class="active" onclick="openPage('assistant.html')">✦ Liza AI</button>
+
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
+</aside>
+
+<main class="page-content">
+
+    <h2>Liza AI</h2>
+    <p>Assistente inteligente do MOB Net VPN.</p>
+
+    <section class="server-card">
+        <h2>✦ Liza</h2>
+
+        <p>
+            Olá, Luka! Sou a Liza, assistente administrativa
+            do MOB Net VPN.
+        </p>
+
+        <p>
+            Estou preparada para ajudar na análise,
+            organização e gestão do painel.
+        </p>
+
+        <span class="status checking" id="estado-ia">
+            Aguardando ligação ao servidor
+        </span>
+    </section>
+
+    <section class="card">
+        <h3>Centro de conversação</h3>
+
+        <div id="chat-box" class="server-card">
+            <p>
+                <strong>Liza:</strong>
+                Olá! Como posso ajudar na gestão do MOB Net VPN?
+            </p>
+        </div>
+
+        <form id="chat-form">
+
+            <label for="user-message">Mensagem</label>
+
+            <textarea
+                id="user-message"
+                placeholder="Escreve uma mensagem para a Liza..."
+                maxlength="2000"
+                required
+            ></textarea>
+
+            <button type="submit" id="btn-enviar">Enviar mensagem</button>
+
+            <p id="chat-status" aria-live="polite"></p>
+
+        </form>
+    </section>
+
+    <section class="card">
+        <h3>Ferramentas inteligentes</h3>
+
+        <div class="server-card">
+            <h3>◉ Análise dos servidores</h3>
+            <p>Preparação de relatórios sobre o estado dos servidores.</p>
+        </div>
+
+        <div class="server-card">
+            <h3>▣ Monitorização</h3>
+            <p>Identificação de falhas e problemas de conexão.</p>
+        </div>
+
+        <div class="server-card">
+            <h3>▤ Atualizações</h3>
+            <p>Preparação de avisos e informações para os utilizadores.</p>
+        </div>
+
+        <div class="server-card">
+            <h3>▥ Estatísticas</h3>
+            <p>Análise de tráfego, dispositivos e utilização da rede.</p>
+        </div>
+
+        <div class="server-card">
+            <h3>⚙ Gestão de protocolos</h3>
+            <p>Assistência na organização das configurações.</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>Centro de autorização</h3>
+
+        <p>
+            Antes de qualquer alteração administrativa,
+            a Liza deverá apresentar uma proposta
+            e aguardar a aprovação do administrador.
+        </p>
+
+        <span class="status checking">
+            Aprovação manual obrigatória
+        </span>
+    </section>
+
+    <div class="warning">
+        <p>
+            A Liza só responde quando o servidor está ligado
+            e o utilizador tem sessão de administrador.
+        </p>
+    </div>
+
+</main>
+
+<script src="../js/navigation.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+</script>
+
+<script type="module">
+import { auth } from "../js/firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+// Endereço do Cloudflare Worker, sem barra no fim.
+// Troca pelo endereço real do teu Worker antes de usar.
+const WORKER_URL = "https://SEU-WORKER.SEU-SUBDOMINIO.workers.dev";
+
+// Quantas mensagens anteriores enviar à Liza
+const MAX_MENSAGENS = 50;
+
+const chatForm = document.getElementById("chat-form");
+const chatBox = document.getElementById("chat-box");
+const chatStatus = document.getElementById("chat-status");
+const userMessage = document.getElementById("user-message");
+const btnEnviar = document.getElementById("btn-enviar");
+const estadoIa = document.getElementById("estado-ia");
+
+let utilizador = null;
+let historico = [];
+let aEnviar = false;
+
+onAuthStateChanged(auth, user => {
+    utilizador = user;
+});
+
+function acrescentarLinha(autor, texto) {
+    const p = document.createElement("p");
+    const nome = document.createElement("strong");
+    nome.textContent = autor + ": ";
+    p.append(nome, document.createTextNode(texto));
+    chatBox.appendChild(p);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function mensagemDeErro(status) {
+    if (status === 401 || status === 403) {
+        return "Sem permissão. Confirma que tens sessão de administrador.";
+    }
+    if (status === 429) {
+        return "Muitos pedidos seguidos. Espera um pouco e tenta de novo.";
+    }
+    if (status === 503) {
+        return "O serviço de IA ainda não está configurado no servidor.";
+    }
+    return "Não foi possível obter resposta da Liza. Tenta novamente.";
+}
+
+async function enviarParaLiza(mensagens) {
+    if (!utilizador) {
+        throw Object.assign(new Error("sem sessão"), { status: 401 });
+    }
+
+    const token = await utilizador.getIdToken();
+
+    const resposta = await fetch(WORKER_URL + "/ai/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ mensagens })
+    });
+
+    if (!resposta.ok) {
+        throw Object.assign(new Error("erro"), { status: resposta.status });
+    }
+
+    const dados = await resposta.json();
+
+    if (!dados.resposta) {
+        throw Object.assign(new Error("resposta vazia"), { status: 502 });
+    }
+
+    return dados.resposta;
+}
+
+chatForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const mensagem = userMessage.value.trim();
+
+    if (!mensagem || aEnviar) {
+        return;
+    }
+
+    aEnviar = true;
+    btnEnviar.disabled = true;
+
+    acrescentarLinha("Tu", mensagem);
+    historico.push({ role: "user", content: mensagem });
+    historico = historico.slice(-MAX_MENSAGENS);
+
+    userMessage.value = "";
+    chatStatus.textContent = "A Liza está a pensar...";
+
+    try {
+        const resposta = await enviarParaLiza(historico);
+
+        acrescentarLinha("Liza", resposta);
+        historico.push({ role: "assistant", content: resposta });
+        historico = historico.slice(-MAX_MENSAGENS);
+
+        estadoIa.textContent = "Ligada ao servidor de IA";
+        chatStatus.textContent = "";
+    } catch (erro) {
+        // Retira a última mensagem do utilizador para ser possível reenviar
+        historico.pop();
+        chatStatus.textContent = mensagemDeErro(erro.status);
+    } finally {
+        aEnviar = false;
+        btnEnviar.disabled = false;
+        userMessage.focus();
+    }
+});
+</script>
+
+</body>
+</html>
