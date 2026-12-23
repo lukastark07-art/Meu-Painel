@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOB Net VPN - Códigos KEY</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script type="module" src="../js/guard.js"></script>
+  <style>
+    .page-content { padding: 16px; }
+    .form-group { width: 100%; font-size: 16px; min-height: 44px; }
+    .form-group label { display: block; margin-bottom: 8px; }
+    .form-group input {
+      width: 100%; min-height: 48px; font-size: 16px;
+      padding: 8px 14px; box-sizing: border-box;
+      border: 1px solid #ccc; border-radius: 8px;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; padding: 12px 0;
+    }
+    .stat-card, .card {
+      border: 1px solid rgba(0,0,0,.12);
+      border-radius: 10px; padding: 15px; margin-bottom: 14px;
+    }
+    .stat-card h3, .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .stat-card strong { font-size: 22px; }
+    .status { font-weight: 600; }
+    .status.online { color: #16a34a; }
+    .status.offline { color: #dc2626; }
+    .btn {
+      width: 100%; min-height: 44px; border: 0; border-radius: 8px;
+      padding: 10px 14px; font-size: 15px; font-weight: 600;
+      cursor: pointer; background: #0865ff; color: white;
+    }
+    .btn-secondary {
+      background: #e8eefb; color: #16418a;
+      border: 1px solid #b9c9e8; margin: 4px 4px 4px 0;
+      width: auto; min-height: 38px;
+    }
+    .key-item {
+      border: 1px solid #ddd; border-radius: 8px;
+      padding: 12px; margin: 10px 0; overflow-wrap: anywhere;
+    }
+    .key-item strong { display: block; margin-bottom: 6px; }
+    .key-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .key-actions .btn-secondary { margin: 0; }
+    .page-description { color: #666; line-height: 1.45; }
+    #key-message { margin-top: 10px; }
+    @media (max-width: 360px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <button id="menu-toggle" onclick="toggleMenu()" aria-label="Abrir menu">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+  </header>
+
+  <aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span> VPN</h2>
+
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▣ Painel</button>
+
+    <p class="menu-title">GESTÃO</p>
+    <button onclick="openPage('servers.html')">☷ Servidores</button>
+    <button onclick="openPage('monitoring.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">◇ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">⚙ API</button>
+    <button class="active" onclick="openPage('keys.html')">♢ Códigos KEY</button>
+
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('updates.html')">↻ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">⌁ Tráfego</button>
+    <button onclick="openPage('assistant.html')">✦ TAKANE AI</button>
+
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
+  </aside>
+
+  <main class="page-content">
+    <h2>Gestão de Códigos KEY</h2>
+    <p class="page-description">Cria, organiza e acompanha os códigos de acesso dos utilizadores do MOB Net VPN.</p>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total de KEYs</h3>
+        <strong id="total-keys">0</strong>
+      </div>
+      <div class="stat-card">
+        <h3>KEYs ativas</h3>
+        <strong id="active-keys" class="status online">0</strong>
+      </div>
+      <div class="stat-card">
+        <h3>KEYs expiradas</h3>
+        <strong id="expired-keys" class="status offline">0</strong>
+      </div>
+    </div>
+
+    <section class="card">
+      <h3>Criar novo código KEY</h3>
+
+      <div class="form-group">
+        <label for="key-name">Nome do código</label>
+        <input id="key-name" type="text" placeholder="Ex.: KEY Premium" maxlength="50" autocomplete="off">
+      </div>
+
+      <div class="form-group">
+        <label for="key-validity">Validade (dias)</label>
+        <input id="key-validity" type="number" inputmode="numeric" min="1" max="3650" step="1" placeholder="Ex.: 30">
+      </div>
+
+      <div class="form-group">
+        <label for="key-quantity">Quantidade de códigos (máx. 100)</label>
+        <input id="key-quantity" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="Ex.: 10">
+      </div>
+
+      <button class="btn" type="button" id="create-keys">Criar códigos KEY</button>
+      <p id="key-message" class="page-description" aria-live="polite"></p>
+    </section>
+
+    <section class="card">
+      <h3>Lista de códigos KEY</h3>
+      <p class="page-description">A validade começa a contar quando a KEY é ativada na aplicação.</p>
+      <div class="key-actions">
+        <button class="btn btn-secondary" type="button" id="copy-all" hidden>Copiar todos</button>
+      </div>
+      <div id="key-list" aria-live="polite">
+        <p class="page-description">A carregar...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/navigation.js"></script>
+  <script>
+    function toggleMenu() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+  </script>
+
+  <script type="module">
+    import { auth, db } from "../js/firebase.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+    import {
+      collection, doc, writeBatch, onSnapshot, serverTimestamp, updateDoc
+    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+    const $ = (id) => document.getElementById(id);
+    let codigosAtuais = [];
+    let parar = null;
+
+    function gerarCodigo() {
+      const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const bytes = crypto.getRandomValues(new Uint8Array(12));
+      const texto = Array.from(bytes, b => letras[b % letras.length]).join("");
+      return `MOB-${texto.slice(0, 4)}-${texto.slice(4, 8)}-${texto.slice(8)}`;
+    }
+
+    async function criarKeys() {
+      const nome = $("key-name").value.trim();
+      const dias = Number($("key-validity").value);
+      const quantidade = Number($("key-quantity").value);
+      const mensagem = $("key-message");
+      const botao = $("create-keys");
+
+      if (!nome) {
+        mensagem.textContent = "Introduz o nome do código KEY.";
+        return;
+      }
+      if (!Number.isInteger(dias) || dias < 1 || dias > 3650) {
+        mensagem.textContent = "Introduz a validade em dias (1 a 3650).";
+        return;
+      }
+      if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 100) {
+        mensagem.textContent = "Introduz a quantidade (1 a 100).";
+        return;
+      }
+
+      botao.disabled = true;
+      mensagem.textContent = "A criar...";
+      try {
+        const lote = writeBatch(db);
+        for (let i = 0; i < quantidade; i++) {
+          const referencia = doc(collection(db, "keys"));
+          lote.set(referencia, {
+            nome,
+            codigo: gerarCodigo(),
+            validadeDias: dias,
+            ativa: true,
+            uid: null,
+            expiraEm: null,
+            criadaEm: serverTimestamp()
+          });
+        }
+        await lote.commit();
+        mensagem.textContent = `${quantidade} código(s) criado(s).`;
+        $("key-name").value = "";
+        $("key-validity").value = "";
+        $("key-quantity").value = "";
+      } catch (erro) {
+        console.error(erro);
+        mensagem.textContent = "Erro ao criar: " + erro.message;
+      } finally {
+        botao.disabled = false;
+      }
+    }
+
+    function estadoDe(k) {
+      if (!k.ativa) return "Desativada";
+      if (k.expiraEm && k.expiraEm.toMillis() <= Date.now()) return "Expirada";
+      if (k.uid) return "Por ativar";
+      return "Ativa";
+    }
+
+    function criarBotao(texto, acao) {
+      const botao = document.createElement("button");
+      botao.className = "btn btn-secondary";
+      botao.type = "button";
+      botao.textContent = texto;
+      botao.addEventListener("click", acao);
+      return botao;
+    }
+
+    function mostrarLista(keys) {
+      const lista = $("key-list");
+      const estados = keys.map(estadoDe);
+
+      $("total-keys").textContent = keys.length;
+      $("active-keys").textContent = estados.filter(e => e === "Ativa" || e === "Por ativar").length;
+      $("expired-keys").textContent = estados.filter(e => e === "Expirada").length;
+
+      $("copy-all").hidden = keys.length === 0;
+      if (keys.length === 0) {
+        lista.innerHTML = '<p class="page-description">Nenhum código KEY registado.</p>';
+        return;
+      }
+
+      lista.replaceChildren();
+      keys.forEach((k) => {
+        const item = document.createElement("div");
+        item.className = "key-item";
+
+        const info = document.createElement("div");
+        const nome = document.createElement("strong");
+        nome.textContent = k.nome || "KEY";
+        const codigo = document.createElement("code");
+        codigo.textContent = k.codigo || "";
+        const detalhe = document.createElement("small");
+        detalhe.textContent = `Validade: ${k.validadeDias || 0} dia(s) · Estado: ${estadoDe(k)}`;
+        info.append(nome, document.createElement("br"), codigo, document.createElement("br"), detalhe);
+
+        const botoes = document.createElement("div");
+        botoes.className = "key-actions";
+        botoes.append(
+          criarBotao("Copiar", () => copiar(k.codigo)),
+          criarBotao(k.ativa ? "Desativar" : "Ativar", async () => {
+            try {
+              await updateDoc(doc(db, "keys", k.id), { ativa: !k.ativa });
+            } catch (erro) {
+              $("key-message").textContent = "Erro: " + erro.message;
+            }
+          })
+        );
+        item.append(info, botoes);
+        lista.append(item);
+      });
+    }
+
+    async function copiar(texto) {
+      try {
+        await navigator.clipboard.writeText(texto);
+        $("key-message").textContent = "Copiado.";
+      } catch (erro) {
+        $("key-message").textContent = "Não foi possível copiar. Copie manualmente.";
+      }
+    }
+
+    $("create-keys").addEventListener("click", criarKeys);
+    $("copy-all").addEventListener("click", () => {
+      copiar(codigosAtuais.map(k => k.codigo).join("\n"));
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (parar) parar();
+      if (!user) {
+        $("key-list").innerHTML = '<p class="page-description">Sessão não autenticada.</p>';
+        return;
+      }
+
+      parar = onSnapshot(
+        collection(db, "keys"),
+        (resultado) => {
+          codigosAtuais = resultado.docs.map(d => ({ id: d.id, ...d.data() }));
+          codigosAtuais.sort((a, b) =>
+            (b.criadaEm?.toMillis?.() || 0) - (a.criadaEm?.toMillis?.() || 0)
+          );
+          mostrarLista(codigosAtuais);
+        },
+        (erro) => {
+          console.error(erro);
+          $("key-list").textContent = "Erro ao carregar: " + erro.message;
+        }
+      );
+    });
+  </script>
+</body>
+</html>
