@@ -3,29 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080d19">
+    <meta name="theme-color" content="#ffffff">
     <title>Painel - MOB Net VPN</title>
 
     <script type="module" src="../js/guard.js"></script>
 
     <style>
         :root {
-            --bg: #080d19;
-            --card: #101827;
-            --borda: #263449;
-            --texto: #f1f5f9;
-            --secundario: #94a3b8;
-            --nota: #1c293b;
-            --destaque: #ef4752;
-        }
-
-        body.light {
+            color-scheme: light;
             --bg: #f1f5f9;
             --card: #ffffff;
             --borda: #dbe3ee;
             --texto: #172033;
             --secundario: #526174;
             --nota: #edf2f8;
+            --destaque: #c92735;
         }
 
         * {
@@ -88,12 +80,13 @@
             border: 0;
             border-radius: 8px;
             padding: 9px 12px;
-            color: white;
-            background: #263449;
+            color: var(--texto);
+            background: var(--nota);
             cursor: pointer;
         }
 
         .header-actions .logout {
+            color: #ffffff;
             background: #c92735;
         }
 
@@ -113,15 +106,15 @@
         .welcome {
             padding: 24px 20px;
             border-radius: 15px;
-            background: linear-gradient(120deg, #142b50, #101827 75%);
-            border: 1px solid #28466e;
+            background: linear-gradient(120deg, #e3eefc, #ffffff 75%);
+            border: 1px solid var(--borda);
             margin-bottom: 18px;
         }
 
         .welcome h1 {
             font-size: 25px;
             margin-bottom: 9px;
-            color: #ffffff;
+            color: var(--texto);
         }
 
         .welcome h1 span {
@@ -129,7 +122,7 @@
         }
 
         .welcome p {
-            color: #cbd5e1;
+            color: var(--secundario);
             font-size: 14px;
         }
 
@@ -159,7 +152,7 @@
             border-radius: 16px;
             background: var(--card);
             border: 1px solid var(--borda);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -206,8 +199,8 @@
             height: 32px;
             border: 0;
             border-radius: 8px;
-            background: #263449;
-            color: #ffffff;
+            background: var(--nota);
+            color: var(--texto);
             font-size: 20px;
             line-height: 1;
             cursor: pointer;
@@ -243,8 +236,8 @@
             height: 36px;
             border: 0;
             border-radius: 8px;
-            background: #263449;
-            color: #ffffff;
+            background: var(--nota);
+            color: var(--texto);
             font-size: 18px;
             cursor: pointer;
         }
@@ -330,7 +323,7 @@
 
 <header>
     <div class="logo-bloco">
-        <div class="logo">MOB <span>NET</span> VPN</div>
+        <a class="logo" href="dashboard.html" style="text-decoration:none">MOB <span>NET</span> VPN</a>
 
         <button type="button" class="menu-pontos" id="menuPontos"
             aria-label="Abrir menu" aria-expanded="false" aria-controls="menuLista">⋯</button>
@@ -368,7 +361,6 @@
     </div>
 
     <div class="header-actions">
-        <button type="button" id="themeButton">☀️</button>
         <button type="button" class="logout" id="logoutButton">
             Sair
         </button>
@@ -443,16 +435,6 @@
             alert("Não foi possível terminar a sessão.");
             console.error(error);
         }
-    });
-
-    // Alternar entre tema escuro e claro
-    const themeButton = document.getElementById("themeButton");
-
-    themeButton.addEventListener("click", () => {
-        document.body.classList.toggle("light");
-
-        themeButton.textContent =
-            document.body.classList.contains("light") ? "🌙" : "☀️";
     });
 
     // Menu de três pontos: abre a lista completa da barra lateral
