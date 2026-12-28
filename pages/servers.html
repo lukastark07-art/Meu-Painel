@@ -944,6 +944,12 @@ function sortServers(items) {
     });
 }
 
+// Os ajustes (página Tweak) e os servidores partilham a coleção "servers".
+// Isto distingue a página onde cada documento foi criado.
+const eAjuste = d =>
+  d.criadoEm !== undefined ||
+  (d.createdAt === undefined && d.protocolo !== undefined);
+
 /* CARREGAR SERVIDORES */
 
 async function loadServers() {
@@ -957,7 +963,8 @@ async function loadServers() {
             ...item.data()
         }));
 
-        servers = sortServers(servers);
+        // Só mostra o que foi criado nesta página
+        servers = sortServers(servers.filter(s => !eAjuste(s)));
 
         count.textContent =
             "Total de servidores: " + servers.length;

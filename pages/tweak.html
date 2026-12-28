@@ -236,6 +236,7 @@ import {
   deleteField,
   doc,
   onSnapshot,
+  writeBatch,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
@@ -280,61 +281,11 @@ const ICONES = {
   chave:    { nome: "Chave",    svg: desenhoSvg('<circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/>') }
 };
 
-/* ---------- Ajustes criados pela página Servidores ---------- */
-// Essa página guarda name, protocol, flag, icon, etc. Aqui convertemos para o formato desta página.
-
-const MAPA_PROTOCOLOS = {
-  SSH: "SSH",
-  SSL_TLS: "SSL/TLS",
-  SSL: "SSL",
-  UDP: "UDP",
-  VMESS: "V2Ray",
-  VLESS: "V2Ray",
-  TROJAN: "Trojan",
-  WIREGUARD: "WireGuard"
-};
-
-const MAPA_ICONES = {
-  globe: "globo",
-  shield: "escudo",
-  lock: "cadeado",
-  zap: "raio",
-  server: "servidor",
-  star: "estrela",
-  cloud: "nuvem",
-  key: "chave"
-};
-
-function normalizar(d) {
-  // Documentos deste formato já têm "protocolo"
-  if (d.protocolo !== undefined || d.protocol === undefined) return d;
-
-  return {
-    id: d.id,
-    nome: d.name || "",
-    emoji: d.flag || null,
-    icone: MAPA_ICONES[d.icon] || "globo",
-    operadora: d.operadora ?? null,
-    protocolo: MAPA_PROTOCOLOS[d.protocol] || d.protocol,
-    variante: d.protocol === "VMESS" ? "VMess" : d.protocol === "VLESS" ? "VLESS" : null,
-    host: d.host || "",
-    porta: d.port ?? "",
-    usuario: d.username || "",
-    senha: d.password || "",
-    sni: d.sni || "",
-    payload: d.payload || "",
-    uuid: d.uuid || "",
-    seguranca: d.encryption || "auto",
-    transporte: d.network || "tcp",
-    caminho: d.path || "",
-    hostCabecalho: d.transportHost || "",
-    tls: d.tls ? d.tls === "tls" : d.security ? d.security === "tls" : true,
-    publicKey: d.publicKey || "",
-    privateKey: d.privateKey || "",
-    address: d.address || "",
-    endpoint: d.endpoint || ""
-  };
-}
+// Reconhece ajustes antigos, gravados em "servers" antes de existir "tweaks".
+// Os servidores criados na página Servidores ficam onde estão.
+const eAjuste = d =>
+  d.criadoEm !== undefined ||
+  (d.createdAt === undefined && d.protocolo !== undefined);
 
 /* ---------- Estado e utilitários ---------- */
 
@@ -707,13 +658,13 @@ $("form").addEventListener("submit", async ev => {
   try {
     if (editandoId) {
       // Remove o campo antigo "endereco", se o ajuste foi criado antes desta versão
-      await updateDoc(doc(db, "servers", editandoId), {
+      await updateDoc(doc(db, "tweaks", editandoId), {
         ...dados,
         endereco: deleteField(),
         atualizadoEm: serverTimestamp()
       });
     } else {
-      await addDoc(collection(db, "servers"), {
+      await addDoc(collection(db, "tweaks"), {
         ...dados,
         ativo: true,
         criadoEm: serverTimestamp()
@@ -811,7 +762,7 @@ function cartao(a) {
   excluir.addEventListener("click", async () => {
     if (!confirm(`Excluir o ajuste "${a.nome || "sem nome"}"?`)) return;
     try {
-      await deleteDoc(doc(db, "servers", a.id));
+      await deleteDoc(doc(db, "tweaks", a.id));
     } catch (e) {
       alert("Erro ao excluir: " + e.message);
     }
@@ -834,16 +785,54 @@ desenharChips();
 atualizarProtocolo();
 
 onSnapshot(
-  collection(db, "servers"),
+  collection(db, "tweaks"),
   snap => {
     ajustes = snap.docs
-      .map(d => normalizar({ id: d.id, ...d.data() }))
+      .map(d => ({ id: d.id, ...d.data() }))
       .sort((x, y) => (x.nome || "").localeCompare(y.nome || "", "pt"));
 
     desenharLista();
   },
   erro => mostrarAvisoLista("Não foi possível carregar os ajustes: " + erro.message)
 );
+
+/* ---------- Passar os ajustes antigos de "servers" para "tweaks" ---------- */
+
+let antigos = [];
+const btnMigrar = document.createElement("button");
+btnMigrar.type = "button";
+btnMigrar.hidden = true;
+$("lista").before(btnMigrar);
+
+onSnapshot(
+  collection(db, "servers"),
+  snap => {
+    antigos = snap.docs.filter(d => eAjuste(d.data()));
+    btnMigrar.hidden = antigos.length === 0;
+    btnMigrar.textContent = `Mover ajustes antigos (${antigos.length})`;
+  },
+  erro => console.error(erro)
+);
+
+btnMigrar.addEventListener("click", async () => {
+  if (!confirm("Mover os ajustes antigos para a coleção tweaks?")) return;
+  btnMigrar.disabled = true;
+  try {
+    // Cada lote copia e apaga em conjunto: se falhar, nada desse lote muda
+    const lista = [...antigos];
+    for (let i = 0; i < lista.length; i += 200) {
+      const lote = writeBatch(db);
+      lista.slice(i, i + 200).forEach(d => {
+        lote.set(doc(db, "tweaks", d.id), d.data());
+        lote.delete(d.ref);
+      });
+      await lote.commit();
+    }
+  } catch (e) {
+    alert("Erro ao mover: " + e.message);
+  }
+  btnMigrar.disabled = false;
+});
 </script>
 </body>
 </html>
