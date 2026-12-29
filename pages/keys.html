@@ -43,6 +43,8 @@
     <button onclick="openPage('devices.html')">▣ Dispositivos</button>
     <button onclick="openPage('api.html')">‹/› API</button>
     <button class="active" onclick="openPage('keys.html')">⌑ Códigos KEY</button>
+    <button onclick="openPage('users.html')">👥 Utilizadores</button>
+    <button onclick="openPage('tweak.html')">⚙️ Ajustes</button>
 
     <p class="menu-title">RECURSOS</p>
     <button onclick="openPage('updates.html')">▤ Atualizações</button>
@@ -126,7 +128,7 @@ function toggleMenu() {
 import { auth, db } from "../js/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {
-    collection, doc, writeBatch, updateDoc, deleteDoc, onSnapshot, serverTimestamp
+    collection, doc, writeBatch, updateDoc, deleteDoc, onSnapshot, serverTimestamp, Timestamp
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
@@ -267,9 +269,57 @@ function mostrarLista(keys) {
         apagar.classList.add("btn-apagar");
         botoes.append(apagar);
 
-        item.append(info, botoes);
+        const ajuste = document.createElement("div");
+        ajuste.className = "key-botoes";
+        const quantos = document.createElement("input");
+        quantos.type = "number";
+        quantos.min = "1";
+        quantos.step = "1";
+        quantos.value = "1";
+        quantos.inputMode = "numeric";
+        quantos.setAttribute("aria-label", "Número de dias");
+        quantos.style.cssText = "width:100%;font-size:16px;text-align:center";
+        ajuste.append(
+            criarBotao("− Dias", () => mudarDias(k, -Number(quantos.value))),
+            quantos,
+            criarBotao("+ Dias", () => mudarDias(k, Number(quantos.value)))
+        );
+
+        item.append(info, ajuste, botoes);
         return item;
     }));
+}
+
+async function mudarDias(k, dias) {
+    const mensagem = $("copy-message");
+    if (!Number.isInteger(dias) || dias === 0) {
+        mensagem.textContent = "Introduz um número de dias válido.";
+        return;
+    }
+
+    let dados;
+    if (k.expiraEm) {
+        const base = dias > 0
+            ? Math.max(k.expiraEm.toMillis(), Date.now())
+            : k.expiraEm.toMillis();
+        const nova = base + dias * 86400000;
+        if (nova <= Date.now() && !confirm("A KEY vai ficar expirada. Continuar?")) return;
+        dados = { expiraEm: Timestamp.fromMillis(nova) };
+    } else {
+        const total = k.validadeDias + dias;
+        if (total < 1) {
+            mensagem.textContent = "A validade tem de ser pelo menos 1 dia.";
+            return;
+        }
+        dados = { validadeDias: total };
+    }
+
+    try {
+        await updateDoc(doc(db, "keys", k.codigo), dados);
+        mensagem.textContent = "Validade atualizada.";
+    } catch (erro) {
+        mensagem.textContent = "Erro: " + erro.message;
+    }
 }
 
 async function copiar(texto) {
