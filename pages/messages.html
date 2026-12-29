@@ -85,7 +85,7 @@
             <input type="date" id="message-date" required>
 
             <button class="btn" type="submit">
-                Preparar mensagem
+                Enviar mensagem
             </button>
 
             <p id="message-status"></p>
@@ -96,7 +96,7 @@
 
     <section class="card">
 
-        <h3>Mensagens preparadas</h3>
+        <h3>Mensagens enviadas</h3>
 
         <div id="published-messages">
             <p class="warning">
@@ -105,30 +105,6 @@
         </div>
 
     </section>
-
-    <section class="card">
-
-        <h3>Distribuição de mensagens</h3>
-
-        <p>O sistema será preparado para:</p>
-
-        <ul>
-            <li>Enviar comunicados para todos os utilizadores.</li>
-            <li>Apresentar avisos dentro da aplicação VPN.</li>
-            <li>Destacar mensagens importantes.</li>
-            <li>Agendar comunicados.</li>
-            <li>Consultar o histórico de publicações.</li>
-        </ul>
-
-    </section>
-
-    <div class="warning">
-        <p>
-            As mensagens ainda não são enviadas aos utilizadores.
-            A publicação real dependerá da integração com o backend
-            e da autorização do administrador.
-        </p>
-    </div>
 
 </main>
 
@@ -139,21 +115,100 @@ function toggleMenu() {
     document.getElementById("sidebar").classList.toggle("open");
 }
 
-document.getElementById("message-form").addEventListener("submit", function(event) {
-    event.preventDefault();
+</script>
 
-    const title = document.getElementById("message-title").value.trim();
-    const content = document.getElementById("message-content").value.trim();
-    const date = document.getElementById("message-date").value;
-    const status = document.getElementById("message-status");
+<script type="module">
+import { db } from "../js/firebase.js";
+import {
+  collection, addDoc, deleteDoc, doc, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
-    if (!title || !content || !date) {
-        status.textContent = "Preenche todos os campos.";
-        return;
-    }
+const $ = id => document.getElementById(id);
+const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
 
-    status.textContent =
-        "Mensagem validada e preparada. Aguarda a integração do backend para publicação.";
+$("message-form").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const titulo = $("message-title").value.trim();
+  const mensagem = $("message-content").value.trim();
+  const data = $("message-date").value;
+  const estado = $("message-status");
+  if (!titulo || !mensagem || !data) {
+    estado.textContent = "Preenche todos os campos.";
+    return;
+  }
+  const botao = ev.target.querySelector("button");
+  botao.disabled = true;
+  estado.textContent = "A enviar...";
+  try {
+    await addDoc(collection(db, "messages"), {
+      titulo, mensagem, data,
+      tipo: $("message-type").value,
+      criadaEm: serverTimestamp()
+    });
+    ev.target.reset();
+    estado.textContent = "Mensagem enviada.";
+  } catch (e) {
+    estado.textContent = "Erro ao enviar: " + e.message;
+  }
+  botao.disabled = false;
+});
+
+let paragens = [];
+
+function elemento(tag, texto) {
+  const e = document.createElement(tag);
+  e.textContent = texto;
+  return e;
+}
+
+onSnapshot(collection(db, "messages"), snap => {
+  paragens.forEach(parar => parar());
+  paragens = [];
+
+  const itens = snap.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (b.criadaEm?.seconds ?? Infinity) - (a.criadaEm?.seconds ?? Infinity));
+
+  $("published-messages").replaceChildren(...itens.map(m => {
+    const artigo = document.createElement("article");
+    const respostas = elemento("p", "Sem respostas.");
+    const apagar = elemento("button", "Apagar");
+    apagar.type = "button";
+    apagar.addEventListener("click", async () => {
+      if (!confirm("Apagar esta mensagem?")) return;
+      try {
+        await deleteDoc(doc(db, "messages", m.id));
+      } catch (e) {
+        alert("Erro ao apagar: " + e.message);
+      }
+    });
+    artigo.append(
+      elemento("h4", m.titulo || "Mensagem"),
+      elemento("p", m.mensagem || ""),
+      respostas,
+      apagar
+    );
+
+    paragens.push(onSnapshot(
+      collection(db, "messages", m.id, "responses"),
+      r => {
+        const texto = EMOJIS
+          .map(e => [e, r.docs.filter(d => d.data().emoji === e).length])
+          .filter(([, total]) => total > 0)
+          .map(([e, total]) => `${e} ${total}`)
+          .join("   ");
+        respostas.textContent = texto || "Sem respostas.";
+      },
+      e => { respostas.textContent = "Erro nas respostas: " + e.message; }
+    ));
+    return artigo;
+  }));
+
+  if (!itens.length) {
+    $("published-messages").replaceChildren(elemento("p", "Nenhuma mensagem registada."));
+  }
+}, e => {
+  $("published-messages").replaceChildren(elemento("p", "Erro ao carregar: " + e.message));
 });
 </script>
 
