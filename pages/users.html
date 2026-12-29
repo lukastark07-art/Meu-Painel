@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - MOB Net VPN</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/guard.js"></script>
+</head>
+<body>
+
+<header class="top-header">
+    <button id="menu-toggle" onclick="toggleMenu()">☰</button>
+    <h2>MOB <span>Net</span> VPN</h2>
+    <button onclick="logout()">Sair</button>
+</header>
+
+<aside id="sidebar" class="sidebar">
+    <h2>MOB <span>Net</span></h2>
+
+    <p class="menu-title">INÍCIO</p>
+    <button onclick="openPage('dashboard.html')">⌂ Início</button>
+    <button onclick="openPage('dashboard.html')">▦ Painel</button>
+
+    <p class="menu-title">GESTÃO</p>
+    <button onclick="openPage('servers.html')">▣ Servidores</button>
+    <button onclick="openPage('server-monitor.html')">◉ Monitorização</button>
+    <button onclick="openPage('protocols.html')">▤ Protocolos</button>
+    <button onclick="openPage('devices.html')">▣ Dispositivos</button>
+    <button onclick="openPage('api.html')">‹/› API</button>
+    <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
+    <button class="active" onclick="openPage('users.html')">👥 Utilizadores</button>
+    <button onclick="openPage('tweak.html')">⚙️ Ajustes</button>
+
+    <p class="menu-title">RECURSOS</p>
+    <button onclick="openPage('updates.html')">▤ Atualizações</button>
+    <button onclick="openPage('messages.html')">✉ Mensagens</button>
+    <button onclick="openPage('traffic.html')">▥ Tráfego</button>
+    <button onclick="openPage('assistant.html')">✦ Tsugumi AI</button>
+
+    <p class="menu-title">CONTA</p>
+    <button onclick="openPage('profile.html')">♙ Perfil</button>
+    <button onclick="logout()">⇥ Sair</button>
+</aside>
+
+<main class="page-content">
+
+    <h2>Users</h2>
+    <p>Telemóveis onde as chaves de acesso foram ativadas.</p>
+
+    <section class="card">
+        <input id="pesquisa" type="search" placeholder="Pesquisar por nome, chave ou modelo" style="width:100%;min-height:44px;font-size:16px">
+        <div id="lista"><p>A carregar...</p></div>
+    </section>
+
+</main>
+
+<script src="../js/navigation.js"></script>
+
+<script>
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("open");
+}
+</script>
+
+<script type="module">
+import { auth, db } from "../js/firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+let keys = null;
+let aparelhos = new Map();
+let paragens = [];
+
+function dataHora(t) {
+    if (!t) return "Desconhecida";
+    return t.toDate().toLocaleString("pt-PT", {
+        weekday: "long", day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+    });
+}
+
+function mostrar() {
+    if (!keys) return;
+    const procura = $("pesquisa").value.trim().toLowerCase();
+
+    const itens = keys
+        .filter(k => k.uid)
+        .map(k => {
+            const a = aparelhos.get(k.codigo);
+            const meu = a && a.uid === k.uid ? a : null;
+            return [
+                ["Nome", k.nome || "Sem nome"],
+                ["Chave", k.codigo],
+                ["Modelo", meu?.modelo || "Desconhecido"],
+                ["UID", k.uid],
+                ["Ativada em", dataHora(k.ativadaEm || meu?.ativadaEm)],
+                ["Válida até", dataHora(k.expiraEm)]
+            ];
+        })
+        .filter(linhas => linhas.some(([, v]) => v.toLowerCase().includes(procura)));
+
+    $("lista").replaceChildren(...itens.map(linhas => {
+        const artigo = document.createElement("article");
+        artigo.style.cssText = "padding:12px 0;border-bottom:1px solid rgba(128,128,128,.3);word-break:break-word";
+        for (const [rotulo, valor] of linhas) {
+            const p = document.createElement("p");
+            const forte = document.createElement("strong");
+            forte.textContent = rotulo + ": ";
+            p.append(forte, valor);
+            artigo.append(p);
+        }
+        return artigo;
+    }));
+
+    if (!itens.length) $("lista").textContent = "Nenhum utilizador encontrado.";
+}
+
+function falhou(erro) {
+    $("lista").textContent = "Erro ao carregar: " + erro.message;
+}
+
+$("pesquisa").addEventListener("input", mostrar);
+
+onAuthStateChanged(auth, user => {
+    paragens.forEach(parar => parar());
+    paragens = [];
+    if (!user) return;
+
+    paragens.push(onSnapshot(collection(db, "keys"), r => {
+        keys = r.docs.map(d => ({ ...d.data(), codigo: d.id }));
+        mostrar();
+    }, falhou));
+
+    paragens.push(onSnapshot(collection(db, "devices"), r => {
+        aparelhos = new Map(r.docs.map(d => [d.id, d.data()]));
+        mostrar();
+    }, falhou));
+});
+</script>
+
+</body>
+</html>
