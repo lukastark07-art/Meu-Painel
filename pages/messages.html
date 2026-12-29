@@ -29,6 +29,8 @@
     <button onclick="openPage('devices.html')">▣ Dispositivos</button>
     <button onclick="openPage('api.html')">‹/› API</button>
     <button onclick="openPage('keys.html')">⌑ Códigos KEY</button>
+    <button onclick="openPage('users.html')">👥 Utilizadores</button>
+    <button onclick="openPage('tweak.html')">⚙️ Ajustes</button>
 
     <p class="menu-title">RECURSOS</p>
     <button onclick="openPage('updates.html')">▤ Atualizações</button>
@@ -56,17 +58,17 @@
 
         <form id="message-form">
 
-            <label for="message-title">Título</label>
+            <label for="message-title">Título (opcional)</label>
             <input
                 type="text"
                 id="message-title"
                 placeholder="Ex.: Manutenção dos servidores"
                 maxlength="100"
-                required
             >
 
             <label for="message-type">Tipo de mensagem</label>
             <select id="message-type">
+                <option value="Comum">Comum</option>
                 <option value="Informação">Informação</option>
                 <option value="Aviso">Aviso</option>
                 <option value="Manutenção">Manutenção</option>
@@ -80,6 +82,8 @@
                 placeholder="Escreve a mensagem que os utilizadores vão receber..."
                 required
             ></textarea>
+
+            <div id="emojis" style="display:flex;flex-wrap:wrap;gap:4px"></div>
 
             <label for="message-date">Data de publicação</label>
             <input type="date" id="message-date" required>
@@ -124,7 +128,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
-const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
+const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "😍", "👏", "🎉", "💯", "😎", "🤔", "😡", "🥰", "😭", "🙌", "💪", "🚀", "⭐", "😘", "🫅", "🇲🇿", "💔", "✅"];
 
 $("message-form").addEventListener("submit", async ev => {
   ev.preventDefault();
@@ -132,8 +136,8 @@ $("message-form").addEventListener("submit", async ev => {
   const mensagem = $("message-content").value.trim();
   const data = $("message-date").value;
   const estado = $("message-status");
-  if (!titulo || !mensagem || !data) {
-    estado.textContent = "Preenche todos os campos.";
+  if (!mensagem || !data) {
+    estado.textContent = "Escreve o conteúdo e escolhe a data.";
     return;
   }
   const botao = ev.target.querySelector("button");
@@ -152,6 +156,19 @@ $("message-form").addEventListener("submit", async ev => {
   }
   botao.disabled = false;
 });
+
+// Toca num emoji para o colocar na mensagem, onde está o cursor
+for (const emoji of EMOJIS) {
+  const botao = document.createElement("button");
+  botao.type = "button";
+  botao.textContent = emoji;
+  botao.style.cssText = "font-size:22px;min-width:44px;min-height:44px;background:transparent;border:0";
+  botao.addEventListener("click", () => {
+    const caixa = $("message-content");
+    caixa.setRangeText(emoji, caixa.selectionStart, caixa.selectionEnd, "end");
+  });
+  $("emojis").append(botao);
+}
 
 let paragens = [];
 
@@ -183,7 +200,7 @@ onSnapshot(collection(db, "messages"), snap => {
       }
     });
     artigo.append(
-      elemento("h4", m.titulo || "Mensagem"),
+      elemento("h4", m.titulo || m.tipo || "Mensagem"),
       elemento("p", m.mensagem || ""),
       respostas,
       apagar
@@ -213,5 +230,4 @@ onSnapshot(collection(db, "messages"), snap => {
 </script>
 
 </body>
-    </html>
-    
+</html>
