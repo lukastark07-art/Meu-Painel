@@ -111,6 +111,7 @@
     <div class="grupo">
       <label>Protocolo</label>
       <div class="opcoes" id="protocolos"></div>
+      <div id="cadeiaProtocolos" style="margin-top:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
     </div>
 
     <div class="grupo" id="grupoVariante" hidden>
@@ -244,7 +245,19 @@ const $ = id => document.getElementById(id);
 
 /* ---------- Listas editáveis ---------- */
 
-const PROTOCOLOS = ["SSH", "SSL/TLS", "V2Ray", "Trojan", "SSL", "UDP", "WireGuard"];
+const PROTOCOLOS = ["SSH", "SSL/TLS", "V2Ray", "Trojan", "SSL", "UDP", "WireGuard", "OpenVPN"];
+
+// Cor de cada protocolo nas etiquetas (formulário e lista)
+const CORES_PROTOCOLO = {
+  "SSH": "#1e88e5",
+  "SSL/TLS": "#8e24aa",
+  "V2Ray": "#5e35b1",
+  "Trojan": "#c2185b",
+  "SSL": "#3949ab",
+  "UDP": "#fb8c00",
+  "WireGuard": "#00897b",
+  "OpenVPN": "#6d4c41"
+};
 
 const EMOJIS = ["🇲🇿", "🇵🇹", "🇧🇷", "🇦🇴", "🇺🇸", "🇬🇧", "🇩🇪", "🇫🇷", "🚀", "⚡", "🔒", "🛡️", "🌐", "📶", "⭐", "🔥", "💎", "🎵", "🎮", "📺"];
 
@@ -399,30 +412,81 @@ $("btnLimparOperadora").addEventListener("click", () => marcarOperadora(null));
 
 /* ---------- Protocolos ---------- */
 
+// Cadeia de protocolos, na ordem em que foram escolhidos
+const cadeiaProtocolos = [];
+
 PROTOCOLOS.forEach(p => {
   const label = document.createElement("label");
   label.className = "opcao";
 
   const input = document.createElement("input");
-  input.type = "radio";
+  input.type = "checkbox";
   input.name = "protocolo";
   input.value = p;
-  input.required = true;
-  input.addEventListener("change", atualizarProtocolo);
+  input.addEventListener("change", () => {
+    if (input.checked) {
+      if (!cadeiaProtocolos.includes(p)) cadeiaProtocolos.push(p);
+    } else {
+      const i = cadeiaProtocolos.indexOf(p);
+      if (i >= 0) cadeiaProtocolos.splice(i, 1);
+    }
+    atualizarProtocolo();
+  });
 
   label.append(input, document.createTextNode(p));
   $("protocolos").append(label);
 });
 
-const protocoloEscolhido = () =>
-  document.querySelector('input[name="protocolo"]:checked')?.value || "";
+const protocolosEscolhidos = () => [...cadeiaProtocolos];
+const protocoloEscolhido = () => cadeiaProtocolos[0] || "";
+
+// Desenha uma cadeia de etiquetas coloridas ligadas por setas (formulário e lista)
+function elementoCadeia(lista) {
+  const c = document.createElement("span");
+  c.style.cssText = "display:flex;align-items:center;gap:6px;flex-wrap:wrap;";
+  if (!lista.length) {
+    const vazio = document.createElement("small");
+    vazio.textContent = "Sem protocolo";
+    c.append(vazio);
+    return c;
+  }
+  lista.forEach((nome, i) => {
+    if (i > 0) {
+      const seta = document.createElement("span");
+      seta.textContent = "→";
+      seta.style.cssText = "font-size:12px;color:#5b6776;";
+      c.append(seta);
+    }
+    const etiqueta = document.createElement("span");
+    etiqueta.textContent = nome;
+    etiqueta.style.cssText = "font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:3px 8px;background:" +
+      (CORES_PROTOCOLO[nome] || "#9e9e9e") + ";";
+    c.append(etiqueta);
+  });
+  return c;
+}
+
+// Marca os protocolos de um ajuste, mantendo a ordem da lista recebida
+function marcarProtocolos(lista) {
+  cadeiaProtocolos.length = 0;
+  lista.forEach(p => { if (PROTOCOLOS.includes(p)) cadeiaProtocolos.push(p); });
+  document.querySelectorAll('input[name="protocolo"]').forEach(i => {
+    i.checked = cadeiaProtocolos.includes(i.value);
+  });
+  atualizarProtocolo();
+}
 
 function atualizarProtocolo() {
-  const p = protocoloEscolhido();
-  const v2 = p === "V2Ray";
-  const trojan = p === "Trojan";
-  const wg = p === "WireGuard";
-  const extra = CAMPOS[p] || {};
+  const lista = protocolosEscolhidos();
+  const v2 = lista.includes("V2Ray");
+  const trojan = lista.includes("Trojan");
+  const wg = lista.includes("WireGuard");
+  const extra = lista.reduce((acc, p) => {
+    const c = CAMPOS[p] || {};
+    return { sni: acc.sni || !!c.sni, payload: acc.payload || !!c.payload };
+  }, { sni: false, payload: false });
+
+  $("cadeiaProtocolos").replaceChildren(elementoCadeia(lista));
 
   $("grupoVariante").hidden = !v2;
   $("grupoUsuario").hidden = trojan;
@@ -431,7 +495,7 @@ function atualizarProtocolo() {
   $("grupoSeguranca").hidden = !v2;
   $("secaoWireGuard").hidden = !wg;
   $("grupoSni").hidden = !extra.sni;
-  $("grupoPayload").hidden = !extra.payload;
+  $("grupoPayload").hidden = lista.length === 0;
 
   // Gera automaticamente só o que o protocolo precisa para funcionar; o utilizador pode alterar tudo
   if (v2 && !$("uuid").value) $("uuid").value = GERADORES.uuid();
@@ -448,8 +512,7 @@ document.querySelectorAll(".gerar").forEach(b =>
 /* ---------- Preencher campos do formulário ---------- */
 
 function preencherCampos(d) {
-  const radio = document.querySelector(`input[name="protocolo"][value="${d.protocolo}"]`);
-  if (radio) radio.checked = true;
+  marcarProtocolos(d.protocolos || (d.protocolo ? [d.protocolo] : []));
 
   if (d.emoji !== undefined) $("emoji").value = d.emoji || "";
 
@@ -576,6 +639,7 @@ $("btnAdicionar").addEventListener("click", () => {
   $("tituloModal").textContent = "Adicionar Ajuste";
   $("btnSalvar").textContent = "Adicionar";
   $("form").reset();
+  cadeiaProtocolos.length = 0;
   mostrarErro("");
   atualizarProtocolo();
   $("modal").showModal();
@@ -598,14 +662,18 @@ $("btnCancelar").addEventListener("click", () => $("modal").close());
 $("form").addEventListener("submit", async ev => {
   ev.preventDefault();
 
-  const protocolo = protocoloEscolhido();
-  if (!protocolo) return mostrarErro("Escolha um protocolo.");
+  const lista = protocolosEscolhidos();
+  if (!lista.length) return mostrarErro("Escolha pelo menos um protocolo.");
+  const protocolo = lista[0];
 
-  const v2 = protocolo === "V2Ray";
-  const trojan = protocolo === "Trojan";
-  const wg = protocolo === "WireGuard";
+  const v2 = lista.includes("V2Ray");
+  const trojan = lista.includes("Trojan");
+  const wg = lista.includes("WireGuard");
   const func = v2 || trojan;
-  const extra = CAMPOS[protocolo] || {};
+  const extra = lista.reduce((acc, p) => {
+    const c = CAMPOS[p] || {};
+    return { sni: acc.sni || !!c.sni, payload: acc.payload || !!c.payload };
+  }, { sni: false, payload: false });
   const porta = Number($("porta").value);
 
   if (!Number.isInteger(porta) || porta < 1 || porta > 65535) {
@@ -618,13 +686,14 @@ $("form").addEventListener("submit", async ev => {
     icone: iconeEscolhido(),
     operadora: operadoraEscolhida(),
     protocolo,
+    protocolos: lista,
     variante: v2 ? $("variante").value : null,
     host: $("host").value.trim(),
     porta,
     usuario: trojan ? null : $("usuario").value.trim(),
     senha: $("senha").value,
     sni: extra.sni ? ($("sni").value.trim() || null) : null,
-    payload: extra.payload ? $("payload").value : null,
+    payload: lista.length ? $("payload").value : null,
     uuid: v2 ? $("uuid").value.trim() : null,
     seguranca: v2 ? $("seguranca").value : null,
     transporte: func ? $("transporte").value : null,
@@ -699,7 +768,7 @@ function desenharLista() {
   const termo = $("pesquisa").value.trim().toLowerCase();
 
   const visiveis = ajustes.filter(a =>
-    (filtroProtocolo === "Todos" || a.protocolo === filtroProtocolo) &&
+    (filtroProtocolo === "Todos" || (a.protocolos || [a.protocolo]).includes(filtroProtocolo)) &&
     (!termo ||
       (a.nome || "").toLowerCase().includes(termo) ||
       hostDoAjuste(a).toLowerCase().includes(termo))
@@ -739,10 +808,13 @@ function cartao(a) {
   const titulo = document.createElement("h3");
   titulo.textContent = `${a.emoji ? a.emoji + " " : ""}${a.nome || "Sem nome"}`;
 
-  const tipo = document.createElement("small");
-  tipo.textContent = a.variante
-    ? `${a.protocolo} · ${a.variante}`
-    : (a.protocolo || "Sem protocolo");
+  const tipo = elementoCadeia(a.protocolos || (a.protocolo ? [a.protocolo] : []));
+  if (a.variante) {
+    const variante = document.createElement("span");
+    variante.style.cssText = "font-size:12px;color:#5b6776;";
+    variante.textContent = `· ${a.variante}`;
+    tipo.append(variante);
+  }
 
   const host = document.createElement("small");
   host.textContent = a.porta
